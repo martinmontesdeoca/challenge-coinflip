@@ -34,7 +34,11 @@ flowchart LR
   request IDs, expected reply types, timeouts, abort cleanup and JSON ping/pong.
   Unmatched/replayed/duplicate replies do not resolve another operation.
 - **Composition/runtime:** owns recovery, Presenter, Model, adapter and View.
-  The browser entry explicitly connects. Recovery allows three automatic
+  The browser entry starts connection and then imports the PixiJS View asynchronously.
+  The Presenter attaches to the current Model snapshot once the View is ready.
+  An already open round is rendered on attachment. Initialization failure or page
+  exit releases the partial runtime.
+  Recovery allows three automatic
   retries with backoff/jitter; replacement by another connection is terminal.
 - **Local route:** Vite proxies the same-origin /games/coinflip WebSocket to
   localhost:8080. This is local development/preview plumbing, not deployed hosting.
@@ -75,10 +79,20 @@ private ticker uses elapsed time, bounded deltas and reduced-motion preferences;
 it stops when idle/hidden. ResizeObserver scales logical coordinates and initial
 DPR is capped at 2. Resource destruction and async texture unload have owners.
 
-Nineteen isolated tests and twelve real-server integration tests pass, with strict
+Twenty-six isolated tests and thirteen real-server integration tests pass, with strict
 client/Node/tool type checks and a production build. Integration uses the
 original server, controlled time and test-only fault/delivery controls outside
 the browser bundle. It covers duplicate/late completion, timeout, lost ack,
 resume/reload, quote expiry/pushes, heartbeat, session replacement, INTERNAL rejection and live estimates.
 Browser checks exercised real Pixi playback/settlement and open-round reload.
-No real-phone, audio, prolonged stability or constrained-network result is claimed.
+The View owns GameAudio and a lazy WebAudioOutput: trusted pointer-up/keyboard
+activation, mute/visibility handling, bounded voices and context cleanup. Audio
+completion identity survives mute/failure, so it never blocks acknowledgment.
+The candidate reports the game works on the connected Moto G(60)s. Navigation/
+View/connection/session/quote marks and the first-eligibility measure support
+the physical-phone results in PERFORMANCE.md. The current light entry reached
+first eligible Flip in 2.74–2.86 s across six reloads with the specified network
+profile, three per mock fault setting. A 1280 × 900 desktop check completed one
+round with one server acknowledgment. PERFORMANCE.md has local desktop timing
+and browser callback intervals. Mobile frame-time coverage, prolonged stability
+and confirmation of every audible cue remain open.

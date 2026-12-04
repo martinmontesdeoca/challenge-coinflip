@@ -40,3 +40,19 @@ shared textures; its owning View then unloads them, with async errors handled.
 Two theme manifests and rejection cases have isolated tests, and Solar/Jade
 switching was checked in the disconnected browser View. This does not constitute
 round-flow, real-device performance or a second-renderer test.
+
+## Original procedural audio
+
+The View uses semantic flip/land/win cues generated with native Web Audio; no
+external sound pack, audio file, RNG or additional library is used. Tone envelopes
+and the classic/soft presets are in audio-cues.ts. Version-1 themes may specify
+soundProfile; unknown values are rejected and omitted values retain classic for
+compatibility. Solar uses classic and Jade uses soft. New sound profiles require
+explicit registration, not executable handlers or arbitrary URLs in a manifest.
+
+GameAudio owns mute/visibility/unlock and presentation identity. WebAudioOutput
+owns its lazy AudioContext and at most12 active oscillator/gain voices; ended or
+cancelled voices disconnect, and page destruction closes the context. Native Sound
+controls remain usable while a round runs. Audio failure disables sound feedback
+without blocking animation completion or an acknowledgment. Controller tests pass;
+actual audible/mobile output is verified separately from asset/contract tests.

@@ -23,22 +23,27 @@ absence is not a decision to omit them from the final submission.
 | Requirement | Current state | Impact / next verification |
 | --- | --- | --- |
 | Payout count-up and win/loss feel | The server payout appears directly after settlement; there is no count-up or distinct celebration sequence. | Add presentation-only interpolation; it must not calculate/credit an authoritative payout or duplicate completion. |
-| Flip, landing and win audio after first tap | No audio implementation or sound assets exist. | Add gesture unlock, sound timing and failure/pause handling; verify in mobile browsers. |
-| First interactive within 3 seconds on the specified mobile network | Startup progress exists, but the target has not been measured. Progress covers textures/scene, not complete network bytes or quote readiness. | Measure the production first load at 1.6 Mbps down / 750 kbps up / 150 ms latency. Performance work is the final step, not this update. |
+| Mobile audio verification | Gesture-activated flip/landing/win, mute and failure/pause handling are implemented with original procedural cues. | Complete physical first-tap/audibility checks; controller tests alone do not prove audible output on every browser. |
+| First interactive within 3 seconds on the specified mobile network | The light-entry build met the target on 3 of 3 reloads with faults disabled and 3 of 3 with faults enabled. | Three timed reloads with faults enabled included one delayed quote. More samples under consecutive delays and on additional devices are needed for a broader claim. See PERFORMANCE.md. |
 
 ## Delivery and validation still incomplete
 
-- **PERFORMANCE.md:** Not created yet, at the candidate's request to do performance
-  last. It must report the measured device/emulation, complete first-load size,
-  conditions, results and any change supported by before/after evidence. Existing
-  main-JS build sizes in BASELINE are not complete startup measurements.
+- **Performance coverage:** [PERFORMANCE.md](PERFORMANCE.md) now records the physical-phone
+  loading results, exact network/cache conditions and initial HTTP transfer including
+  chunks (163,186 B serial, 163,356 B prior parallel and 164,138 B light entry).
+  The light-entry comparison covers three reloads per fault setting. Desktop
+  has a full-round check and one normal-round browser callback sample. Mobile
+  frame times, CPU/GPU cost, memory, thermal stability and public-host loading
+  remain unmeasured.
 - **Public URL or real-phone recording:** Neither is included. Localhost previews
   and desktop viewport emulation do not fulfill that delivery item. Deployment
   needs an appropriate WebSocket route and an explicitly reviewed security boundary.
-- **Physical devices:** Portrait/landscape and desktop were checked through browser
-  viewports; low-end Android and iOS behavior are not established. No physical-device
-  FPS, memory, thermal or cold-start result is claimed.
-- **Fault coverage:** Twelve real-server client integration cases now include a
+- **Physical devices:** The connected Moto G(60)s (Android 12, Chrome 158.0.8127.94)
+  loads the audio build through USB; the candidate reports the game works on it.
+  That device was measured on the serial, prior parallel and light-entry builds.
+  See PERFORMANCE.md. Neither its functional report nor those loading samples establish
+  gameplay FPS, memory/thermal stability or general low-end Android/iOS compatibility.
+- **Fault coverage:** Thirteen real-server client integration cases now include a
   dedicated INTERNAL rejection/recovery case and live quote estimates. They cover
   these paths, not every possible error or a complete security audit.
 - **Lifecycle and accessibility:** Keyboard/native controls and reduced-motion/
@@ -53,7 +58,7 @@ absence is not a decision to omit them from the final submission.
 The reason for naming these limits is that work so far established MVP, a replaceable
 View and authoritative server integration first. That ordering does not waive
 requirements. D13 describes the evidence and why existing checks cannot establish
-the remaining properties; D14 gives the proposed measurement method.
+the remaining properties; D14 records the loading evidence and next investigation.
 
 ## Protocol and production boundaries
 
@@ -83,8 +88,8 @@ change is not evidence that the dependency is safe or that the audit is clean.
 - INTERNAL rejection now has a dedicated real-server case: recoverable state,
   unchanged confirmed balance, no invented round/count and no automatic bet resend.
 
-Current evidence is 19 isolated / 12 real-server cases, independent type checks
-and a production build. The browser functional check used the available 494x893
-viewport; it is not a new 390x844 or physical-device result. No security audit,
-physical-device run or performance measurements were added. Earlier milestones
-in BASELINE remain historical evidence, not coverage of absent features.
+Current evidence is 26 isolated / 13 real-server cases, independent type checks and a production build. The browser functional check used the available 494x893
+viewport; it is not a new 390x844 run. The later connected-phone functional
+confirmation and later quantitative loading measurements are recorded separately
+above and in PERFORMANCE.md. No security audit has been added. Earlier milestones in BASELINE remain
+historical evidence, not coverage of absent features.

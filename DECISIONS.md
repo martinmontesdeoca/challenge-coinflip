@@ -90,9 +90,10 @@ DOM/CSS for the coin; the candidate chose PixiJS instead for the reasons below.
 
 **Tradeoff:** For one coin, optimized DOM/CSS may perform similarly. PixiJS adds
 dependency, download and resource-management costs. No comparative performance
-advantage is claimed; build output is available, but first-interaction latency
-under the challenge network profile and real-device performance are not measured. Extending presentation does not automatically implement
-new game rules.
+advantage is claimed. Physical-phone loading is now measured in PERFORMANCE.md,
+with an inconsistent three-second result; there is no DOM/CSS comparison or
+gameplay frame-time result. Extending presentation does not automatically
+implement new game rules.
 
 **References:** [PixiJS Application](https://pixijs.com/8.x/guides/components/application),
 [Ticker](https://pixijs.com/8.x/guides/components/ticker) and
@@ -115,7 +116,7 @@ canvas fallback or real-device compatibility result is claimed.
 
 **Status:** The boundaries are retained with a concrete View and GamePort adapter.
 Model/composition add recovery coordination; Presenter and View contract stay
-transport independent. Nineteen isolated and twelve real-server tests pass.
+transport independent. Twenty-six isolated and thirteen real-server tests pass.
 
 **Decision:** The Model owns selection, state transitions and allowed commands.
 The Presenter maps snapshots into View models and presentation commands. The
@@ -155,13 +156,15 @@ changes compatible visuals, not mechanics.
 **Revisit:** Implement a second game before extracting common packages; compare
 its recovery/lifecycle needs to avoid encoding coin-flip rules as a framework.
 
-## D05 — Keep theme data visual and texture ownership explicit
+## D05 — Keep theme data cosmetic and resource ownership explicit
 
 **Status:** Implemented and checked with two manifests and browser theme switching.
 
 **Decision:** Versioned JSON themes contain semantic texture IDs, colors, size and
-motion durations. A fixed View catalog resolves local SVGs. The asset owner
-loads/reuses textures and unloads only after scene destruction.
+motion durations and an optional semantic soundProfile (classic/soft, default
+classic for existing version-1 manifests). A fixed catalog resolves local SVGs
+and procedural cue profiles; arbitrary audio URLs/scripts are rejected. Texture
+ownership and audio-context ownership remain separate and explicit.
 
 **Options:** Hardcode filenames throughout the scene, or keep compatible visuals
 in validated configuration behind a single texture owner.
@@ -179,13 +182,15 @@ CoinTextures then loads the four catalog faces before scene creation. The startu
 bar reports texture-count progress over 80% and scene completion over the remainder.
 It is not a byte-weighted progress report for JavaScript download, nor confirmation
 that the session/quote is ready. Boot then connects; play remains gated by Model
-state. No external font, audio or optional scene is loaded by this implementation.
+state. No external font, audio file or optional scene is loaded. Web Audio is
+constructed/resumed only on an allowed gesture; synthesized tones have no asset
+fetch. This avoids an audio dependency/download without claiming measured savings.
 
 **Revisit:** Measure the complete cold-load dependency graph before choosing
 lazy loading. Loading only the selected theme would reduce upfront work at the
 cost of asynchronous theme switching and additional failure handling.
 
-## D06 — One elapsed-time ticker, with semantic controls outside canvas
+## D06 — Own animation/audio lifecycle, with semantic controls outside canvas
 
 **Status:** Implemented. Timing math has isolated tests; the connected browser
 also exercised real round playback and server acknowledgment.
@@ -194,12 +199,26 @@ also exercised real round playback and server acknowledgment.
 milliseconds, clamps long gaps and stops while idle/hidden. Critical controls
 remain native HTML, with keyboard operation and live status text.
 
-**Options:** Independent animation loops per effect or a single scene clock;
-canvas-only input or semantic controls alongside the scene.
+**Options:** Independent animation loops per effect or one scene clock; canvas-only
+input or semantic controls. For the three placeholder sounds, externally licensed
+clips/a library or native procedural Web Audio were considered. Native synthesis
+keeps the dependency/resource policy small and leaves a replaceable AudioOutput
+behind the lifecycle controller; it trades detailed recorded sound design for
+simple original cues.
 
 **Why:** One clock gives motion a clear owner and cleanup path. Keeping input
 semantic permits keyboard use without giving the View authority over outcomes.
 Reduced-motion preferences skip repeated spins; Turbo changes duration only.
+GameAudio owns gesture unlock, one pending cue, mute/background cancellation and
+presentation identity. WebAudioOutput owns a lazy context, gain envelopes, bounded
+oscillators (maximum 12 voices) and disconnect/close. Sound has no RNG or economic
+command. Normal scene cleanup preserves landing/win tails; interruption cancels
+them. Crucially, muted/unavailable audio retains completion identity so the View
+can still report animation completion and the Model can acknowledge the round.
+Seven isolated audio cases cover these lifecycle and failure boundaries.
+
+**References:** [MDN Web Audio best practices](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices)
+and [Chrome autoplay policy](https://developer.chrome.com/blog/autoplay).
 
 **Tradeoff:** DOM and canvas share layout responsibilities. Input drafts must
 not enable a command for an amount different from the Model's selection.
@@ -360,7 +379,11 @@ has been no comparative timing experiment or user study.
 moves from its current angle through whole turns to the exact target face, uses
 cubic ease-out to slow the landing, and a sine-shaped lift for the toss arc.
 The earlier requesting state exposes network waiting separately. There is no
-separate anticipation hold, landing bounce, win celebration or payout count-up yet.
+separate anticipation hold, landing bounce, visual win celebration or payout
+count-up yet. Flip audio starts with presentation; landing plays at completion,
+and a short rising win cue follows only for a positive server payout. Audio
+duration never delays acknowledgment. Both themes retain normal/Turbo motion
+values while classic/soft select different pitch/gain profiles.
 
 **Options:** A fixed frame-count animation, renderer-independent elapsed-time
 motion, or a richer multi-stage anticipation/landing/celebration sequence. The
@@ -385,7 +408,7 @@ celebration timing has been compared. Those layout/input corrections are evidenc
 of review, not evidence for the chosen durations.
 
 **Revisit:** Compare shorter/longer normal durations and a brief anticipation/landing
-cue on a real phone; add the required payout count-up/audio without delaying or
+cue on a real phone; add payout count-up and verify the implemented audio without delaying or
 duplicating economic effects. Record what was actually tried before claiming a
 preferred celebration sequence.
 
@@ -422,8 +445,11 @@ transport integration tests cannot detect every visual/focus problem.
 
 **Status:** The original integration checkpoint passed 16 isolated / 10 real-server
 cases. After live potential win and the dedicated INTERNAL case, the combined
-client run passes 19 isolated / 12 real-server cases (31 total). Client/Node/tool
-and original type checks pass; the production build passes using separate QA output.
+client run passed 19 isolated / 12 real-server cases. The audio checkpoint adds
+seven isolated lifecycle/failure cases: 26 isolated / 12 real-server (38 total)
+pass. Parallel startup adds one integration case and extends the open-round
+reload regression: 26 isolated / 13 real-server cases (39 total). All four
+TypeScript configurations and the production build pass.
 This is functional evidence, not a performance measurement.
 
 **Decision:** Use controlled clocks, fault/delivery controls and a recording View
@@ -446,14 +472,25 @@ heartbeat, replacement, fresh-Model reload selection, INTERNAL rejection without
 resend/debit, and quoted estimates across pending/new/pushed/expired quotes and
 recovery. BASELINE contains current evidence and separate historical checkpoints.
 
-**Not established / why:** Real low-end Android/iOS behavior, throttled first load,
-long-session resource stability, context restoration and a complete accessibility
-or security audit need different devices, profiling or dedicated scenarios; the
-current checks do not substitute for them. Audio/count-up cannot be validated as
-implemented while those features are absent. Potential win and INTERNAL rejection
-now have dedicated coverage. Remaining limits are not all accepted scope cuts;
-see KNOWN_GAPS. Performance work remains scheduled for the final step at the
-candidate's request.
+**Additional loading evidence:** PERFORMANCE.md records three cache-disabled
+production reloads on the physical Moto G(60)s with the specified network profile:
+2.96 / 4.88 / 2.84 s to first eligible Flip, and 163,186 B initial HTTP transfer.
+The prior parallel series measured 3.23 / 2.63 / 3.37 s and 163,356 B initial
+HTTP transfer in the last two reloads. All six light-entry reloads were below
+three seconds and transferred 164,138 B each. At 1280 × 900 on desktop, two
+full HTTP loads on the local mock took 488.5 and 211.3 ms to first eligible Flip,
+and a normal round settled once after keyboard activation. Desktop and phone
+used different network and measurement conditions. PERFORMANCE.md records
+the samples and their limits.
+
+**Not established / why:** General low-end Android/iOS behavior, gameplay frame
+times, long-session resource stability, context restoration and a complete
+accessibility or security audit need different devices, profiling or dedicated
+scenarios. Count-up is still absent. Audio has isolated lifecycle/failure coverage;
+physical first-tap/audibility is not independently confirmed by that coverage or
+the candidate's report that the game works on the phone. Potential win and INTERNAL
+rejection have dedicated coverage. Remaining limits are not all accepted scope
+cuts; see KNOWN_GAPS.
 
 **Revisit:** Add further lifecycle regressions, then verify each new presentation
 feature and the actual target devices. Record device/network/build
@@ -461,30 +498,57 @@ conditions with measurements, rather than increasing test counts as a proxy.
 
 ## D14 — Treat eager renderer/theme startup as the least validated choice
 
-**Status:** Current engineering assessment of the least validated choice, not an
-observed performance failure or a measured candidate preference.
+**Status:** Three cache-disabled physical-phone reloads per build establish a
+loading baseline. The series use the same network profile and distinct demo
+identities. They show the order of milestones, with fault effects unresolved.
 
-**Decision:** Keep the current PixiJS startup/two-theme policy until measurement
-shows where its cost lies. Do not justify a renderer or loading change with only
-the main bundle's emitted gzip size.
+**Decision:** Start the Model's connection during PixiJS initialization. Attach the
+Presenter after the View is ready and use the Model's current snapshot. Continue
+to require an available View and valid quote before recording first eligibility.
+The serial baseline identified the opportunity to overlap these independent tasks.
 
 **Options:** Eager-load both themes, defer the second theme, reduce initial DPR,
-or revisit DOM/CSS for this simple game. Only the current eager policy exists;
-the other options are hypotheses, not optimizations already performed.
+or revisit DOM/CSS for this simple game. The eager theme policy remains in use. The startup change affects when the
+connection begins. Deferred themes and lower resolution remain hypotheses.
 
 **Why uncertain:** Low scene complexity does not establish low cold-start cost.
 The entry, dynamically loaded renderer chunks, SVG decoding, GPU setup and the
 first usable server quote all affect readiness. Viewport emulation and a 60 FPS
 cap do not establish low-end phone performance or the three-second target.
 
-**How to find out / revisit:** In the final performance step, record complete cold
-first-load transfer and the time until the first eligible Flip under 1.6 Mbps
-down / 750 kbps up / 150 ms latency. Use repeat runs with cache disabled, the exact
-production build/browser/device, and separate renderer readiness from session/
-quote readiness. Compare a deferred-theme or lower-resolution variant only if the
-trace identifies that cost; record before/after evidence. Also measure frame-time
-percentiles during normal/Turbo flips on actual low-end Android when available.
-PERFORMANCE.md must report any device/emulation limitations honestly.
+**Measured evidence:** On the Moto G(60)s / Android 12 / Chrome 158.0.8127.94,
+three production reloads at 1600/750 kbit/s and 150 ms latency, cache disabled and
+no CPU emulation, gave 2.96 / 4.88 / 2.84 s until first eligible Flip. The three View marks
+were displayed at 2.73 / 2.64 / 2.61 s. The complete initial HTTP transfer
+was 163,186 B, including dynamic chunks. Two of three meet the target; the slowest
+has additional waiting after View setup. Its exact cause was not correlated with
+a server event, so fault injection is only a possible explanation. PERFORMANCE.md
+records conditions, definitions and limits.
+
+**Change after measurement:** Parallel startup is implemented. Its reloads
+reached the first eligible Flip at 3.23 / 2.63 / 3.37 s. Graphics finished before
+the first quote in two reloads. The longest waits occurred at different stages:
+2.04 s from socket open to session in reload 1 and 2.05 s from session to quote
+in reload 3. Initial HTTP transfer was 163,356 B in reloads 2 and 3.
+The parallel median was higher and the maximum lower than in the serial series.
+These three samples per build do not establish a speedup under uncontrolled
+fault sequences. The slow network phases have no verified fault attribution.
+
+**Follow-up:** Move PixiJS behind a dynamic import so the entry can start the
+WebSocket before fetching the View. The Vite entry fell from 314.96 kB to
+29.20 kB before gzip, with a separate View chunk. On the same phone and network
+profile the new connection started at 0.46–0.49 s, compared with 0.98–1.06 s
+in the previous parallel build. Initial HTTP transfer became 164,138 B (+782 B).
+First play was below 3 s on all three fault-off and all three fault-on reloads.
+One timed reload overlapped a confirmed 2,000 ms quote delay with View setup.
+These captures establish the earlier connection and describe the tested
+sequences. They leave consecutive reply delays and wider device coverage open.
+
+**Revisit:** Use larger samples and a consistent, scripted fault sequence when
+comparing end-to-end speed across builds. Compare a deferred-theme or lower-resolution variant
+only if profiling identifies that cost, retaining comparable before/after evidence.
+Measure frame-time percentiles during normal/Turbo flips separately; loading
+measurements on one phone do not establish gameplay or general low-end behavior.
 
 ## D15 — Show a quoted estimate without turning it into a payout authority
 

@@ -259,3 +259,142 @@ type checks and a production build passed. A browser functional check observed
 10/1.95x ->19.50,25/1.90x ->47.50 and invalid/blur restoration; no console warnings/
 errors were observed. Available viewport was494x893, not a physical phone or a new
 390x844 run. No audio/count-up or network/device performance result is claimed.
+
+## 10. Add cosmetic audio and prepare measurements on the connected phone
+
+**Request summary:** Commit the reviewed live estimate, then add audio and test the
+connected mobile for the performance record. The candidate requested another
+connection attempt before recording a limitation and then confirmed the game works
+on the phone, asking how to collect performance metrics.
+
+**AI contribution:** Added native gesture-activated Web Audio with flip/land/win
+cues, a semantic Sound toggle and classic/soft theme profiles. GameAudio owns
+unlock, mute/background and completion identity; WebAudioOutput owns bounded
+voices, envelopes and cleanup. Added first-view/first-playable startup markers for
+measurement without changing outcomes, commands or the server. No sound asset or
+new dependency was downloaded.
+
+**Disposition:** Implemented as View-owned presentation. No audio success/failure
+can decide the round or delay acknowledgment. Review explicitly retained completion
+identity through mute/background/failure so those states cannot strand settlement;
+normal cleanup must also preserve the landing/win tail. Isolated tests exercise
+both invariants, along with stale completion and disposal during pending activation.
+The tests were not presented as evidence of physical audibility.
+
+**Why:** Original procedural cues are adequate placeholders with explicit lifecycle
+ownership. Recorded clips or a sound library would add resource/licensing concerns
+without a demonstrated need here; richer sound design remains possible behind
+AudioOutput and semantic cue/profile IDs.
+
+**Validation:** 26 isolated and12 real-server cases passed (38 total), four type
+configurations and a separate production build passed. The supplied server,
+fixtures and dependency inputs remain unchanged. A Moto G(60)s / Android12 /
+Chrome158.0.8127.94 was connected through USB; remote inspection reached loaded/
+ready state and the candidate confirmed the game functions on it. No numeric
+performance result or individual-cue audibility claim is inferred from that report.
+This was the pre-measurement checkpoint; entry 11 records the later numeric
+loading baseline and PERFORMANCE.md reports its conditions and limitations.
+
+## 11. Measure physical-phone loading and retain the observed shortfall
+
+**Request summary:** Continue performance measurements on the connected phone,
+record actual results and update documentation before another reviewed commit.
+
+**AI contribution:** Captured three production reloads through the physical phone's
+remote DevTools, with cache disabled, 1600 kbit/s down / 750 kbit/s up / 150 ms
+latency, no CPU emulation and screencasting off. Read named startup/View events
+and the full Network summary, including dynamically loaded chunks.
+
+**Disposition / evidence:** First eligible Flip took 2.96 / 4.88 / 2.84 s on the
+Moto G(60)s / Android 12 / Chrome 158.0.8127.94. Median 2.96 s, maximum 4.88 s;
+2 of 3 are under three seconds. View setup completed at approximately
+2.73 / 2.64 / 2.61 s as displayed in the corrected View mark table. Initial HTTP transfer was 163,186 B across HTML, CSS and
+nine JS files, with 537,590 decoded resource bytes. PERFORMANCE.md contains the
+table and method; the target remains inconsistent in KNOWN_GAPS/D14.
+
+**Interpretation:** Load-event time is not time until playable; the third load
+event was 1.16 s while first eligibility was 2.84 s. A main-bundle gzip estimate
+also omits dynamic chunks. The slowest run includes extra waiting after View
+setup, but no specific injected server fault was proved to cause it. No runtime
+optimization or before/after speedup was inferred from three samples.
+
+**Limits:** USB/local-preview network shaping is not a carrier/public-host test.
+The browser process/session were retained; only HTTP cache was disabled. No
+normal/Turbo FPS, memory, thermal, iOS or per-cue audibility result is claimed.
+Functional test evidence remains the earlier 26 isolated / 12 integration run;
+no new application-test run is implied by this documentation update.
+
+## 12. Overlap server readiness with graphics initialization
+
+**Request summary:** The candidate asked whether startup could be optimized,
+then approved overlapping the connection and View setup and measuring the
+stages separately on the same phone.
+
+**AI contribution:** Identified that socket open, session handshake and quote
+were starting after graphics. Split runtime creation from View attachment at
+the composition root. The Presenter consumes the latest state once graphics
+are ready, including a previously received quote or an open round to resume.
+Added one-time socket, session and quote marks while retaining the
+navigation-to-first-eligible-Flip measure.
+
+**Verification:** 26 isolated and 13 real-server tests passed, including a quote
+received before View attachment and presentation of a recovered round after
+attachment. Four TypeScript configurations and the production build passed.
+
+**Measured result:** At the candidate's request, completed the three parallel
+reloads with the same phone and network profile. Time to first eligible Flip was
+3.23 / 2.63 / 3.37 s. Reloads 2 and 3 transferred 163,356 B each including all
+initial HTTP chunks, compared with 163,186 B for the measured serial reload.
+The traces showed overlap in all three samples. The largest network wait was
+session setup in reload 1 and quote delivery in reload 3.
+
+**Disposition:** Keep the performance report grounded in the captures. One of
+three parallel reloads met the target. The observed lower maximum and higher
+median do not establish a repeatable gain. Review also caught mixed time origins
+in the DevTools Timestamp fields and corrected the prior View-mark table while
+preserving the startup durations. See PERFORMANCE.md for conditions, timings
+and sample limits.
+
+## 13. Start the socket before fetching the PixiJS View
+
+**Request summary:** Implement a smaller entry that starts the WebSocket while the
+renderer loads, then measure it on the phone with and without mock faults.
+
+**AI contribution:** Replaced the static PixiJS View import with a dynamic import
+after connection starts. Reused the runtime's ownership and recovery behavior;
+attachment and first-eligible-Flip measurement still wait for the View. An abort
+during the module download stops startup before scene creation.
+
+**Verification:** 39 tests, four TypeScript configurations and the production build
+passed. Vite emitted a 29.20 kB entry plus a separate 285.81 kB View chunk. The
+previous parallel entry was 314.96 kB. Confirmed six complete mobile reloads at
+the challenge profile, three per fault setting. First eligible Flip took 2.84 /
+2.74 / 2.86 s with faults disabled and 2.74 / 2.77 / 2.79 s with faults enabled.
+Each reload transferred 164,138 B including the renderer chunks.
+
+**Measurement review:** Excluded a preliminary reload after the Network panel
+showed 304 responses, then verified all 12 HTTP responses were 200 for each
+accepted reload. The socket started roughly half a second earlier than in the
+prior parallel build. Server timing confirmed a 2,000 ms injected quote delay
+in one timed reload; the View was ready just before the quote. The measurements
+establish results for these captures. Different sessions and small samples
+limit end-to-end comparisons across builds.
+
+## 14. Verify one complete desktop round and measure the same build
+
+**Request summary:** Verify the desktop controls, a complete round and startup
+performance on the light-entry build.
+
+**AI contribution and evidence:** Checked the real production app in a 1280 × 900
+desktop viewport using an isolated local mock. Invalid input disabled play and
+valid input restored the quote. Switched sides by keyboard and selected Jade.
+Verified Turbo and Sound toggles and launched one normal round from the keyboard.
+A 25-credit Tails win settled once with a 47.50 payout and 1,022.50 balance.
+The mock log confirmed one place and one acknowledgment.
+
+**Measured result:** The two full HTTP loads took 488.5 and 211.3 ms to eligibility,
+with 163,360 B reported by Resource Timing. The normal round took 1,621.8 ms from
+activation to settlement. The p95 browser animation callback interval was
+13.5 ms over 119 intervals. The local PC measurement uses different conditions
+from the mobile profile. Details and limitations are in PERFORMANCE.md and
+BASELINE.md.

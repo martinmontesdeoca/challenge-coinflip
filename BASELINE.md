@@ -2,7 +2,7 @@
 
 Date: 2026-12-04. This records setup, MVP, View and local mock integration.
 
-## Current status — live potential win and mock error coverage
+## Current status — audio and connected-phone functional check
 
 - The client now connects through MockGamePort/RpcSocket. The provided server
   source, fixtures, original tests/scripts and technical panel remain unchanged.
@@ -12,7 +12,7 @@ Date: 2026-12-04. This records setup, MVP, View and local mock integration.
   composition add confirmed-session recovery and owned retry coordination.
 - The browser explicitly connects through the local Vite WebSocket proxy.
   Server snapshots provide balance, quotes, rounds, applied multiplier and payout.
-- Nineteen isolated tests and twelve integration cases against the actual server
+- Twenty-six isolated tests and twelve integration cases against the actual server
   pass, as do client/Node/tool type checks, the supplied project type check and
   the production build. Prior setup/View/integration evidence below is historical.
 - Potential win is a labeled display estimate from a current server quote; it
@@ -262,3 +262,146 @@ Main JS build output is308.38kB /95.53kB gzip plus chunks. This is emitted-file 
 not complete first-load transfer or a performance measurement. PERFORMANCE.md and
 network/device profiling remain for the final step. The temporary QA page/server
 were closed; the user's existing preview4173 and mock8080 remain running unchanged.
+
+## Audio checks and phone connection — 2026-12-04
+
+- Combined `node --test "client/test/**/*.test.ts" "client/integration/**/*.test.ts"`:
+  38 passed, 0 failed (26 isolated / 12 real-server integration).
+- Seven new audio tests cover gesture lock/single pending cue, landing/win after
+  normal cleanup, duplicate/stale identities, mute/background without blocking
+  completion, playback/activation failure and disposal during unlock/profile ownership.
+- All four TypeScript configurations passed. After adding startup marks/audio-state
+  observability, the browser-client type check and separate production build passed.
+- Current main-JS build metadata: 314.39 kB / 97.34 kB gzip plus chunks. These numbers
+  are not measured first-load transfer or a phone performance result.
+- Connected physical phone: Moto G(60)s, Android 12 / API31, Chrome 158.0.8127.94,
+  physical screen1080x2460. USB reverse exposes only the local QA preview; it does
+  not represent a public deployment or a mobile carrier connection.
+- Chrome remote inspection confirms game loaded/ready with audio initially locked.
+  The candidate reports testing the game on the phone and that it works well.
+  This does not separately confirm hearing each cue or quantify performance.
+
+The build emits `coinflip:view-ready` and `coinflip:first-playable` marks and a
+`coinflip:startup` measure from navigation start until the first eligible Flip
+(server session and matching quote ready). These markers change no game state.
+A subscription owned by page lifetime records the readiness condition once.
+
+For the measurement step: target this phone's DevTools, disable HTTP cache, use
+1600 kbit/s down /750 kbit/s up /150ms latency and no additional CPU emulation.
+Record repeated reloads with build/profile/cache conditions, actual startup measure
+and full first-load transfer, including chunks and document. For animation traces,
+disable screencasting because it adds overhead, then record normal/Turbo rounds.
+Preserve the raw trace/HAR locally and publish only reviewed, sanitized results;
+do not include player/session IDs, full WebSocket messages or unrelated phone tabs.
+That paragraph records the planned protocol before capture. The actual loading
+results follow; no raw trace/HAR export is claimed as an attached artifact.
+
+## Physical-phone loading measurements — 2026-12-04
+
+Production audio/instrumentation build, entry index-Ckwyx72m.js, based on f7c611b
+with uncommitted audio changes. Same Moto G(60)s / Android12 / Chrome158.0.8127.94;
+USB reverse to local preview and unchanged mock with faults enabled. Three reload
+captures used cache disabled, 1600 kbit/s down /750 kbit/s up /150ms latency,
+no CPU emulation, screencast/screenshot capture/memory sampling off. The browser
+process, demo identity/session and OS/GPU caches were not reset between reloads.
+
+| Capture | View-ready mark as displayed | First eligible Flip |
+| --- | ---: | ---: |
+| 1 | 2,731.9 ms | 2.96 s |
+| 2 | 2,644.4 ms | 4.88 s |
+| 3 | 2,609.1 ms | 2.84 s |
+
+Startup values were read from coinflip:startup Duration in the actual phone's
+Performance panel. The table preserves the View mark timestamps directly. Later
+inspection showed mixed time origins in the mark and measure Timestamp fields,
+so the previous subtraction was removed. See PERFORMANCE.md.
+Median first eligibility2.96s, max4.88s;2/3 below3s. The target is not consistently
+met. Additional post-View waiting in the slow run was not causally correlated
+with a server fault. No new runtime optimization or measured speedup is claimed.
+
+The latest reload's Network HTTP filter reports11requests,163186B transferred,
+537590B decoded resources, including HTML/CSS and all9JavaScript files. The
+unfiltered23entries/167424B include inline-data bookkeeping; do not double-count
+embedded SVGs. DOMContentLoaded1.08s/load1.16s are not play-eligibility times.
+PERFORMANCE.md records the complete conditions, interpretation and remaining
+frame-time/memory/device work. Loading evidence does not prove gameplay FPS,
+per-cue audibility or broad mobile compatibility. No application tests were
+rerun for this documentation-only measurement update.
+
+## Parallel startup and mobile phase timing — 2026-12-04
+
+- Combined client test run: 39 passed, 0 failed (26 isolated and 13 real-server).
+  The new regression attaches the View after the quote arrives and verifies the
+  first render. The resume regression attaches the View after the Model receives
+  an open round and verifies one presentation and one acknowledgment.
+- Four strict TypeScript configurations and Vite production build passed.
+  Parallel entry: index-bpNxndxj.js, emitted 314.96 kB / 97.54 kB gzip, plus chunks.
+- Physical Moto G(60)s, HTTP cache disabled, 1600/750 kbit/s and 150 ms latency,
+  unchanged mock with faults enabled. Completed three parallel reloads:
+  first eligible Flip 3.23 / 2.63 / 3.37 s. The first-playable mark timestamps
+  were 3,229.1 / 2,627.1 / 3,374.1 ms. PERFORMANCE.md contains all phase marks.
+- The traces show overlap. The first reload spent 2,036.0 ms from socket open
+  to validated session; the third spent 2,046.2 ms from session to quote.
+  The second finished quoting before graphics were ready. The exact causes of
+  the long waits were not matched to server events.
+- Network `scheme:http` on reloads 2 and 3 showed 11 requests, 163,356 B
+  transferred and 538,158 B decoded in both. This is 170 B more than the serial
+  baseline. The serial and parallel series used separate preview origins.
+- Parallel median 3.23 s and maximum 3.37 s. One out of three met the 3 s target.
+  These observations do not establish the effect of the change on latency under
+  controlled faults. Application checks above belong to the unchanged build.
+
+## Light entry build and isolated mock setup — 2026-12-04
+
+- Dynamic View import starts after Model.connect() and checks cancellation before
+  initializing the scene. The attached View and valid Model state still delimit
+  first-playable timing.
+- Combined client suite passed 39/39 (26 isolated / 13 real-server). All four
+  TypeScript configurations and the Vite production build passed.
+- Vite entry index-BFLsx3Bw.js 29.20 kB / 9.24 kB gzip, with View chunk
+  pixi-coin-flip-view-y6t0-4rH.js 285.81 kB / 88.60 kB gzip plus renderer chunks.
+  The 314.96 kB / 97.54 kB previous entry is build metadata for the prior variant.
+- Both isolated previews served the same production build and used the supplied
+  mock with the default fixture and seed, with injection separately disabled and
+  enabled. Same physical Moto G(60)s and 1600/750 kbit/s, 150 ms profile.
+- Six cache-disabled reloads with 12 HTTP 200 responses each. A prior recording
+  with 304 responses and the initial warm-up navigations were excluded.
+- First eligible Flip with faults off: 2.84 / 2.74 / 2.86 s (median 2.84 s).
+  With faults on: 2.74 / 2.77 / 2.79 s (median 2.77 s).
+- Connect began at 457.7–488.1 ms. On the first measured fault-on reload, a
+  matching server log showed 2,000 ms injected on get_quote, with a 2,012 ms
+  request-to-send interval. The View arrived 8.0 ms before the quote.
+- Each reload transferred 164,138 B and loaded 538,314 B of decoded HTTP
+  resources. Both totals include the dynamic View and renderer chunks.
+  PERFORMANCE.md has the full phase table and conditions. No runtime files
+  changed during this measurement pass.
+
+## Desktop controls, full round and load timing — 2026-12-04
+
+Same light-entry production build in the Chromium 158 in-app browser on Windows
+11 Pro / Ryzen 7 3700X. Tests used a same-origin measurement iframe with a
+1280 × 900 viewport, DPR 1, no network/CPU throttling and an isolated supplied
+mock with fault injection disabled.
+
+- The desktop document had client and scroll widths of 1,265 CSS px. Its
+  document height was 1,054 CSS px in the 900 px viewport, so some content
+  required vertical scrolling. Flip fit within the first viewport.
+- A value of 0 disabled Flip and hid the estimated payout. Entering 25
+  restored a valid quote and 47.50 estimate. Tails selected by keyboard and
+  the Jade theme rendered. Turbo toggled on and off. Sound toggled off and
+  on, and the audio state reached ready. Audible cues were not monitored.
+- One normal-speed round launched by Enter. During presentation the balance
+  showed 975.00 and both Flip and bet were disabled. Tails landed at 1.90×,
+  payout 47.50, balance 1,022.50, one win and zero losses. Flip re-enabled.
+  The mock log showed exactly one place_round and one ack_round, with round
+  and acked replies respectively.
+- Two full HTTP loads measured 488.5 / 211.3 ms to first eligible Flip
+  and 163,360 B via Resource Timing. Two alternate reloads with evidence of
+  HTML reuse/revalidation took 185.7 / 355.6 ms and transferred 161,793 B.
+  Full details, including DOM/load phases, are in PERFORMANCE.md.
+- Flip to presentation took 23.8 ms, presentation 1,592.8 ms and Flip to
+  settled 1,621.8 ms. The 119 rAF intervals had a median of 13.3 ms and p95
+  of 13.5 ms. These are browser callbacks for one normal round.
+- The browser reported a single unsourced MutationObserver error during the
+  diagnostics. The controls, observed round and performance capture
+  completed. No application-source attribution or clean-console claim.
