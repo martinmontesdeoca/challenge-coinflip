@@ -1,22 +1,22 @@
 # Starter baseline
 
-Date: 2026-12-04. This is a local setup checkpoint, not a completed game.
+Date: 2026-12-04. This records setup and the MVP foundation, not a completed game.
 
-## Status at this documentation review
+## Status at the MVP foundation checkpoint
 
-- Separate checkout and candidate fork: prepared; remote details are listed below.
-  The supplied mock, original browser client, fixtures, tests and package inputs
-  still match the original commit. `.gitignore` has an intentional local-log rule.
-- Candidate client: not implemented. Rendering choice and client recovery policy
-  are proposals in `DECISIONS.md`, not completed features. The candidate proposed
-  MVP for replaceable graphics/animation; its planned boundaries are documented
-  in `ARCHITECTURE.md` without claiming implementation or renderer substitution.
-- Git: pending changes are setup documentation, the curated `AI_LOG.md` draft and
-  the local-log ignore rule. The debug record is local-only and not tracked. The
-  index is empty; no new commit or push has been made. Every commit still requires
-  explicit candidate authorization and review of the curated report.
-- Follow-ups: verify installation with the requested package-manager version,
-  settle the initial implementation choices, then build and test the client.
+- Separate checkout and candidate fork are prepared. The supplied mock source,
+  fixtures, tests and original browser panel remain unchanged. Package scripts
+  now include independent client type checking and isolated client tests;
+  dependencies and the lockfile have not changed.
+- Model, Presenter, View contract and composition/disposal root are implemented.
+  They do not import a renderer or the server implementation. The recording View
+  is only a test collaborator; there is no offline game simulation.
+- PixiJS was selected by the candidate for a separate concrete View change.
+  No renderer is installed yet. No mock adapter or WebSocket client is present,
+  and the round flow has not been exercised by the new client.
+- The earlier documentation checkpoint was committed and published only to the
+  candidate fork as 9297d88. The MVP foundation is a separate candidate-authorized
+  checkpoint; each later commit requires explicit authorization and AI_LOG.md review.
 
 ## Source and environment
 
@@ -24,9 +24,9 @@ Date: 2026-12-04. This is a local setup checkpoint, not a completed game.
 - Original commit: `7a901e93481f809440b2bf6174bb1ad04c0fa0ab`.
 - Checkout is separate from the existing HTML5 demo and retains upstream history.
 - Runtime used: Node `24.22.3`, from the bundled desktop dependencies.
-- Available package manager used: pnpm `11.25.0`. The supplied `package.json`
-  requests pnpm `12.9.0`; that field and the supplied lockfile were not changed.
-  A clean install with the requested manager is still a reproducibility follow-up.
+- Initial setup used pnpm `11.25.0`. The MVP checks use the declared pnpm
+  `12.9.0`, invoked with Node 24.22.3. Package-manager declaration, dependency
+  versions and the supplied lockfile remain unchanged.
 - Global Node was `18.20.4` and was not used to execute the mock.
 - Installation: `pnpm install --frozen-lockfile --ignore-scripts --fetch-retries=0`.
   The first attempt hit a certificate-chain error. Using Node's
@@ -119,7 +119,7 @@ defines the user's working preferences independently of the company and game.
 
 The unchanged mock was launched with Node 24.22.3 (`node src/main.ts`), default
 fixture and faults enabled, and its original technical test panel was opened at
-http://127.0.0.1:8080/. The server was left running locally after the check;
+http://127.0.0.1:8080/. At that setup checkpoint the server was left running locally;
 this URL requires that process to remain running and is not a deployed public app.
 
 Observed using the panel's controls: connect → hello/welcome (balance 1000) →
@@ -128,16 +128,20 @@ payout 19.5, debited balance 990) → ack_round (confirmed balance 1009.5).
 The quote and round IDs were copied from the actual responses, not fabricated.
 
 This is one successful browser protocol check with fictitious credits. It does
-not validate the candidate's yet-unimplemented game, phone layout, performance,
+not validate the new MVP foundation, a concrete game View, phone layout, performance,
 audio or fault/recovery behavior. Automated setup results above are separate.
 The existing panel requires manual quote/round ID entry and has no animated coin.
 
-## Next checkpoint
+## MVP foundation checks — 2026-12-04
 
-Record the rendering choice and implement the small quote → place → present →
-acknowledge flow through the proposed MVP boundaries. Add recovery tests before
-expanding visual polish. Fork creation and remote setup were subsequently
-completed under explicit candidate authorization:
-https://github.com/martinmontesdeoca/challenge-coinflip. `origin` points to that
-fork; `upstream` reads the supplied repository and has its local push URL disabled.
-Nothing has been pushed and no new commit has been created.
+| Command | Observed result |
+| --- | --- |
+| `pnpm run typecheck` | Passed: unchanged supplied project type check |
+| `pnpm run typecheck:client` | Passed: strict client check and separate Node-only test check |
+| `pnpm run test:client` | 8 isolated tests passed, 0 failed |
+
+Checks cover disconnected state, selection and bet limits, Turbo isolation,
+inactive commands without an adapter, construction without automatic connection,
+operation invalidation and ownership/disposal. The Node-only configuration has
+no DOM library. No renderer, browser-game check, network simulation or round-flow
+test was run. The supplied mock's historical 50-test result above is separate.

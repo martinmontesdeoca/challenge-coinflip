@@ -13,7 +13,9 @@
     "test": "node --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "demo": "node scripts/demo.ts",
-    "seed": "node scripts/seed.ts"
+    "seed": "node scripts/seed.ts",
+    "typecheck:client": "tsc -p tsconfig.client.json && tsc -p tsconfig.client-tests.json",
+    "test:client": "node --test \"client/test/**/*.test.ts\""
   },
   "dependencies": {
     "ws": "^8.22.1"

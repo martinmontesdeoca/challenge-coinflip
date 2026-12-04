@@ -85,9 +85,9 @@
 ## Uso y registro de IA
 
 - Lleva automáticamente un registro local amplio y continuo del trabajo observable
-  en `AI_LOG_DEBUG.md`: pedido, propuesta, aceptación/modificación/rechazo o pendiente,
+  con pedido, propuesta, aceptación/modificación/rechazo o pendiente,
   responsable de la decisión, motivos, verificaciones y cuestiones abiertas.
-- `AI_LOG_DEBUG.md` es exclusivamente local: debe permanecer ignorado por Git.
+- Conserva ese registro exclusivamente fuera del repositorio.
   Nunca lo añadas al índice, lo fuerces con `git add -f`, lo subas ni lo incluyas
   en archivos de entrega. Conserva su contenido local al actualizar el reporte.
 - Agrupa mensajes relacionados y marca los resúmenes retrospectivos como tales.
@@ -111,8 +111,8 @@
 - Antes de cada commit, presenta el alcance concreto, el estado del registro y
   las verificaciones, pide autorización explícita y espera la respuesta.
   Una instrucción de continuar trabajando no autoriza un commit.
-- Comprueba antes de cada commit o publicación que `AI_LOG_DEBUG.md` esté ignorado
-  y ausente del índice y de la entrega; incluye solo el `AI_LOG.md` revisado.
+- Comprueba antes de cada commit o publicación que el registro local esté fuera
+  del repositorio y de la entrega; incluye solo el `AI_LOG.md` revisado.
 - No ejecutes helpers que creen commits o hagan pushes de forma implícita sin
   la autorización correspondiente.
 - Comprueba el repositorio y destino antes de cualquier escritura remota. Respeta

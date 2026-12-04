@@ -1,5 +1,25 @@
 # Draftea coin-flip mock game server
 
+## Candidate client — MVP foundation
+
+The candidate client currently contains Model–View–Presenter foundations in
+`client/model/`, `client/presenter/` and `client/composition.ts`. PixiJS is
+selected for the concrete View in a separate change. No renderer, browser-game
+entry or mock connection has been added at this checkpoint; `client/index.html`
+remains the supplied technical panel.
+
+Using the declared Node 24–26 and pnpm 12.9.0, validate the foundation with:
+
+```sh
+pnpm run typecheck:client
+pnpm run test:client
+```
+
+The tests exercise isolated contracts, selection and lifecycle without a renderer
+or network. Round-flow testing waits for connection to the supplied mock.
+See ARCHITECTURE.md, DECISIONS.md and AI_LOG.md for current implementation scope,
+the PixiJS trade-off and actual validation evidence.
+
 ## What this is
 
 A deterministic coin-flip mock game server. Candidates build a casino coin-flip client against it over a weekend. The server is the single source of truth for outcomes, multipliers and balances: the client sends only `bet`, `pick` and `quoteId`, and whatever the server returns is what was applied. A seeded PRNG drives every outcome and every injected fault, so a run can be reproduced exactly. The server injects faults (latency, internal errors, socket drops, tier shifts, duplicate delivery) that the client must recover from without changing what the server decided. The message contract is described in the challenge brief.

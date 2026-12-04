@@ -1,69 +1,70 @@
-# Coin Flip client architecture — MVP design
+# Coin Flip client architecture — MVP foundation
 
-Status: candidate-proposed design direction, not implemented. The concrete
-contracts below are proposed; the rendering engine remains undecided.
+Status: Model, Presenter, View contract and composition root are implemented.
+There is no concrete client View or GamePort adapter in this checkpoint. PixiJS
+is selected for the next View change; the original browser panel is unchanged.
 
 ## Responsibilities and server boundary
 
-The client uses Model–View–Presenter with a passive View. The server remains the
-authority for quotes, outcomes, payouts and balances; the client Model is an
-application model, not a local game-outcome engine.
+The client uses Model–View–Presenter with a passive View. The supplied server
+will remain authoritative for quotes, outcomes, payouts and balances. The Model
+coordinates client state; it is not an outcome engine.
 
 ```mermaid
 flowchart LR
-  View["View: controls, graphics, animation"] -->|"intents / presentation finished"| Presenter
-  Presenter -->|"view model / animation commands"| View
-  Presenter -->|"application commands"| Model["Model: round state and allowed actions"]
+  View["CoinFlipView contract"] -->|"semantic intents / completion"| Presenter
+  Presenter -->|"View model / presentation commands"| View
+  Presenter -->|"application commands"| Model["CoinFlipApplication"]
   Model -->|"read-only snapshots"| Presenter
-  Model -->|"GamePort requests"| Adapter["WebSocket adapter"]
-  Adapter -->|"validated replies / pushes"| Model
-  Adapter <-->|"single WebSocket"| Server["Supplied mock server"]
+  Model -->|"injected GamePort contract"| Port["GamePort"]
+  Pixi["PixiJS View: separate change"] -.-> View
+  Adapter["Mock adapter: later change"] -.-> Port
+  Adapter -.-> Server["Supplied mock: unchanged"]
 ```
 
-Arrows show runtime flow. Model and Presenter do not import a concrete renderer.
+- **Model:** `client/model/coin-flip-application.ts` owns selection, phases,
+  server-confirmed snapshots and permitted commands. The injected `GamePort`
+  supplies session, quote, round and acknowledgment data. The Model contains no
+  DOM, PixiJS, assets, animation duration or payout formula.
+- **Presenter:** `client/presenter/coin-flip-presenter.ts` maps snapshots to a
+  read-only View model, translates semantic intents and sequences presentation.
+  It owns Turbo as a visual preference, not a second balance or result.
+- **View contract:** `client/presenter/coin-flip-view.ts` defines render,
+  presentation, cancellation, intent subscription and disposal. A future View
+  owns controls, graphics, audio and animation; it cannot access transport or
+  acknowledge a round directly.
+- **Composition:** `client/composition.ts` constructs Model and Presenter from
+  an injected View, optional GamePort and optional clock. It owns their disposal.
+  Construction renders disconnected state and does not initiate a connection.
+- **Transport boundary:** `client/model/contracts.ts` defines semantic data.
+  Amounts use integer minor units; the future adapter must validate external
+  frames and convert wire units. No server implementation is imported.
 
-- **Model (`CoinFlipApplication`):** owns client transitions, the latest
-  server-confirmed snapshot and allowed commands. Uses an injected `GamePort`
-  for quotes, placement, acknowledgment and recovery. Exposes read-only state;
-  has no DOM/PixiJS, texture, animation-duration or payout-rule dependency.
-- **Presenter (`CoinFlipPresenter`):** binds semantic intents, calls Model
-  commands and maps snapshots to a View model and presentation commands. It
-  owns presentation sequencing, not a second authoritative balance or outcomes.
-  Depends on a small `CoinFlipView` contract, not DOM or PixiJS APIs.
-- **View:** renders the View model, emits intents and plays a confirmed result.
-  Owns graphics, motion, sound effects and their cleanup. It does not access the
-  socket, decide awards or acknowledge rounds. Compatible visual assets and
-  motion settings are View configuration; their filenames do not reach the Model.
-- **WebSocket adapter:** implements `GamePort`, validates external messages and
-  owns socket correlation, heartbeat and connection mechanics. Supplies
-  authoritative data without deciding application or visual transitions.
+## State, completion and cancellation
 
-## Completion, Turbo and recovery
+The discriminated phases are disconnected, connecting, ready, requesting,
+presenting, acknowledging, settled, recovering and error. Selection can change
+while disconnected or idle. Without an adapter, balance/quote/result stay absent
+and economic commands remain inactive.
 
-The proposed Model phases are connecting, ready, requesting, presenting,
-acknowledging, settled and recovering/error. During requesting the View may play
-anticipation, but cannot land on a result it has not received. The Presenter
-passes a confirmed result to the View. Completion carries a round identifier
-and presentation token; the Model verifies the current round/phase and permits
-only one in-flight acknowledgment. Turbo/skip changes presentation duration,
-not the result, payout or settlement count. Interruption invalidates old
-presentation callbacks before recovery; recovery follows the server snapshot.
-Duplicate, late and already-settled replies must not start another celebration
-or repeat settlement. These are implementation requirements, not passed tests.
+The coordination code passes a confirmed round to the View. Completion carries
+round ID and presentation ID; the Model checks both and changes phase before
+requesting acknowledgment. Turbo changes only the View model. Operation scopes
+abort and invalidate obsolete asynchronous completions. A lost connection
+invalidates presentation; recovery must reconcile through the adapter rather
+than resend an uncertain mutation. Session replacement blocks retry.
 
-## Substitution, reuse and planned verification
+These round/recovery paths are code awaiting verification against the mock;
+this checkpoint does not claim end-to-end settlement or recovery correctness.
 
-A composition root will construct the adapter, Model, Presenter and one concrete
-View and own their disposal. Swapping compatible graphics changes View data;
-swapping DOM/CSS for PixiJS changes the View adapter and composition. This promise
-must be verified, not inferred from the pattern name. No generic framework or
-second renderer is needed before the first playable flow.
+## Substitution and verification
 
-The round model, coin presentation and Presenter are game-specific. A second
-game can reuse proven connection/correlation, scheduling and lifecycle helpers
-while defining its own semantic application and View contracts.
+Model and Presenter depend on the View interface, not a renderer. The
+`RecordingView` used by isolated tests demonstrates that these layers run
+without PixiJS, a DOM or a network connection. It is a test collaborator, not an
+offline game simulation. Actual graphics substitution is not yet demonstrated.
 
-Planned checks: Model tests with controlled transport/clock; Presenter tests with
-a recording View; integration against the supplied mock; landing on either side
-from either starting side; skip, repeated completion and interruption without
-extra economic commands. View substitution and real-phone behavior remain to test.
+Strict type checks pass for browser-facing contracts and separately with Node
+types and no DOM library. Eight isolated tests cover disconnected state, input
+limits, selection intents, Turbo isolation, absent-adapter behavior, operation
+invalidation and disposal. Round-flow tests wait for mock integration.

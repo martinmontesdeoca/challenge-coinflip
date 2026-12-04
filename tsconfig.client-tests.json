@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.client.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2023"],
+    "types": ["node"]
+  },
+  "include": ["client/model/**/*.ts", "client/presenter/**/*.ts", "client/composition.ts", "client/test/**/*.ts"],
+  "exclude": []
+}
