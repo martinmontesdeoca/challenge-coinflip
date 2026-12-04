@@ -1,8 +1,7 @@
 import { MockGamePort } from '../adapters/mock-game-port.ts';
 import { demoSession } from './demo-session.ts';
-import { createCoinFlipClient } from '../composition.ts';
+import { createCoinFlipRuntime } from '../composition.ts';
 import type { CoinFlipClient } from '../composition.ts';
-import { PixiCoinFlipView } from '../view/pixi-coin-flip-view.ts';
 import { requiredElement } from '../view/dom-controls.ts';
 import { copy } from '../view/text.ts';
 import './style.css';
@@ -22,11 +21,6 @@ window.addEventListener('pagehide', () => {
 }, { once: true });
 
 async function boot(): Promise<void> {
-  const view = await PixiCoinFlipView.create(root, value => { progress.value = value; }, lifetime.signal);
-  if (lifetime.signal.aborted) {
-    view.dispose();
-    return;
-  }
   const identity = demoSession();
   const endpoint = new URL('/games/coinflip', window.location.href);
   endpoint.protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -34,14 +28,29 @@ async function boot(): Promise<void> {
     endpoint: endpoint.href, userId: identity.userId, sessionId: identity.sessionId,
     saveSession: identity.saveSession,
   });
-  client = createCoinFlipClient({ view, gamePort });
-  void client.model.connect();
+  const connectedClient = createCoinFlipRuntime({ gamePort });
+  client = connectedClient;
+  void connectedClient.model.connect();
+
+  // Start the connection before fetching the renderer. The Model retains its
+  // latest snapshot until the Presenter attaches to the completed View.
+  const { PixiCoinFlipView } = await import('../view/pixi-coin-flip-view.ts');
+  lifetime.signal.throwIfAborted();
+  const view = await PixiCoinFlipView.create(root, value => { progress.value = value; }, lifetime.signal);
+  if (lifetime.signal.aborted) {
+    view.dispose();
+    return;
+  }
+  connectedClient.attachView(view);
   startup.hidden = true;
   root.dataset.loaded = 'true';
 }
 
 void boot().catch((error: unknown) => {
   if (lifetime.signal.aborted) return;
+  lifetime.abort();
+  client?.dispose();
+  client = null;
   startupText.textContent = copy.startupError;
   progress.hidden = true;
   console.error('Coin Flip View initialization failed.', error);
