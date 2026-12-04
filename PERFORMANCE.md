@@ -1,7 +1,7 @@
 # Performance — physical-phone loading
 
 Measured on 2026-12-04. Each loading series identifies its build. With
-count-up, the updated layout, Jade artwork and Settings, the current build
+count-up, the updated layout, Jade artwork and Settings, the measured presentation build
 reached its first eligible Flip in **1.93–2.06 s** across six cache-disabled
 reloads on the physical Moto G(60)s. The 12 startup resources transferred
 **166,132 B** per reload. The browser's favicon request added 157 B.
@@ -371,6 +371,15 @@ and control bounds stayed stable at 390 × 844, 844 × 390 and 1280 × 900 in th
 build with the fixed rows. Later checks covered the roomier layout, the
 coin's full toss, Jade artwork and Settings. [BASELINE.md](BASELINE.md) records
 those functional viewport checks by checkpoint.
+
+## Build impact of the expanded audio
+
+The local production build moved the PixiJS View chunk from 288,372 B to
+291,343 B. Compressing both files with the same gzip settings gives 88,886 B
+and 89,718 B, an increase of 832 B for this chunk. All audio is synthesized
+after interaction. The build adds no audio files or audio requests. These
+are build sizes; the physical-phone HTTP totals above describe the earlier
+presentation build.
 
 ## Remaining performance verification
 

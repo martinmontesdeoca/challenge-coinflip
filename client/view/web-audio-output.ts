@@ -1,12 +1,15 @@
 import { cueTones } from './audio-cues.ts';
 import type { AudioCue, SoundProfile, Tone } from './audio-cues.ts';
 import type { AudioOutput } from './game-audio.ts';
+import { MUSIC_SAMPLE_RATE, renderThemeLoop } from './theme-music.ts';
 
 interface Voice { readonly oscillator: OscillatorNode; readonly gain: GainNode }
 
 export class WebAudioOutput implements AudioOutput {
   private context: AudioContext | null = null;
   private readonly voices = new Set<Voice>();
+  private readonly musicBuffers = new Map<SoundProfile, AudioBuffer>();
+  private music: AudioBufferSourceNode | null = null;
   private profile: SoundProfile;
   private disposed = false;
 
@@ -27,7 +30,36 @@ export class WebAudioOutput implements AudioOutput {
     for (const tone of cueTones(cue, this.profile)) this.tone(context, tone);
   }
 
-  setProfile(profile: SoundProfile): void { this.profile = profile; }
+  setProfile(profile: SoundProfile): void {
+    if (this.profile === profile) return;
+    this.stopMusic();
+    this.profile = profile;
+  }
+
+  startMusic(): void {
+    const context = this.context;
+    if (this.disposed || this.music !== null || context?.state !== 'running') return;
+    let buffer = this.musicBuffers.get(this.profile);
+    if (buffer === undefined) {
+      const samples = renderThemeLoop(this.profile);
+      buffer = context.createBuffer(1, samples.length, MUSIC_SAMPLE_RATE);
+      buffer.getChannelData(0).set(samples);
+      this.musicBuffers.set(this.profile, buffer);
+    }
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(context.destination);
+    source.start();
+    this.music = source;
+  }
+
+  stopMusic(): void {
+    if (this.music === null) return;
+    this.music.stop();
+    this.music.disconnect();
+    this.music = null;
+  }
 
   stop(): void {
     for (const voice of this.voices) {
@@ -44,6 +76,8 @@ export class WebAudioOutput implements AudioOutput {
     if (this.disposed) return;
     this.disposed = true;
     this.stop();
+    this.stopMusic();
+    this.musicBuffers.clear();
     const context = this.context;
     this.context = null;
     if (context !== null && context.state !== 'closed') await context.close();

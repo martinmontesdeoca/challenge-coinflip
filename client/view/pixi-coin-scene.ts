@@ -22,6 +22,7 @@ export class PixiCoinScene {
   private command: RoundPresentation | null = null;
   private finished: ((command: RoundPresentation) => void) | null = null;
   private failed: ((command: RoundPresentation) => void) | null = null;
+  private spinProgress: ((fraction: number) => void) | null = null;
   private turbo = false;
   private reducedMotion = false;
   private visible = true;
@@ -62,9 +63,11 @@ export class PixiCoinScene {
   setCallbacks(
     finished: (command: RoundPresentation) => void,
     failed: (command: RoundPresentation) => void,
+    spinProgress: (fraction: number) => void,
   ): void {
     this.finished = finished;
     this.failed = failed;
+    this.spinProgress = spinProgress;
   }
 
   setTheme(theme: CoinTheme): void {
@@ -127,6 +130,7 @@ export class PixiCoinScene {
     this.app.ticker.remove(this.tick);
     this.finished = null;
     this.failed = null;
+    this.spinProgress = null;
     this.app.destroy({ removeView: true }, { children: true, texture: false, textureSource: false });
   }
 
@@ -143,7 +147,9 @@ export class PixiCoinScene {
         this.reducedMotion,
       );
       this.draw();
-      if (!this.motion.running) {
+      if (this.motion.running) {
+        this.spinProgress?.(this.motion.completedFraction);
+      } else {
         this.command = null;
         this.app.stop();
         this.finished?.(command);

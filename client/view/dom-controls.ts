@@ -34,16 +34,18 @@ export class DomControls {
   private readonly emit: (intent: ViewIntent) => void;
   private readonly changeTheme: (id: string) => void;
   private readonly changeSound: (enabled: boolean) => void;
+  private readonly playFeedback: (cue: 'press' | 'count') => void;
 
   constructor(
     root: HTMLElement, themes: readonly CoinTheme[],
     emit: (intent: ViewIntent) => void, changeTheme: (id: string) => void,
-    changeSound: (enabled: boolean) => void,
+    changeSound: (enabled: boolean) => void, playFeedback: (cue: 'press' | 'count') => void,
   ) {
     this.root = root;
     this.emit = emit;
     this.changeTheme = changeTheme;
     this.changeSound = changeSound;
+    this.playFeedback = playFeedback;
     this.sound = requiredElement(root, '#sound', HTMLInputElement);
     this.bet = requiredElement(root, '#bet', HTMLInputElement);
     this.turbo = requiredElement(root, '#turbo', HTMLInputElement);
@@ -60,6 +62,7 @@ export class DomControls {
         this.writeAmount(this.payout, payoutMinor);
         this.writeAmount(this.balance, balanceMinor);
       },
+      () => this.playFeedback('count'),
     );
     for (const element of root.querySelectorAll<HTMLElement>('[data-text]')) {
       const key = element.dataset.text;
@@ -74,6 +77,7 @@ export class DomControls {
     const settings = requiredElement(root, '#settings', HTMLDetailsElement);
     const settingsToggle = requiredElement(settings, 'summary', HTMLElement);
     const eventOptions = { signal: this.events.signal };
+    settingsToggle.addEventListener('click', event => this.pressSound(event), eventOptions);
     root.ownerDocument.addEventListener('click', event => {
       if (settings.open && event.target instanceof Node && !settings.contains(event.target)) {
         settings.open = false;
@@ -174,6 +178,7 @@ export class DomControls {
     if (!(event.target instanceof Element)) return;
     const button = event.target.closest('button');
     if (!(button instanceof HTMLButtonElement) || !this.root.contains(button) || button.disabled) return;
+    this.pressSound(event);
     const pick = button.dataset.pick;
     if (pick === 'heads' || pick === 'tails') this.emit({ type: 'pick-changed', pick });
     else if (button === this.flip) this.emit({ type: 'flip' });
@@ -183,10 +188,17 @@ export class DomControls {
   private change(event: Event): void {
     if (event.target === this.sound) {
       this.changeSound(this.sound.checked);
+      if (this.sound.checked) this.pressSound(event);
     } else if (event.target === this.turbo) {
+      this.pressSound(event);
       this.emit({ type: 'turbo-changed', enabled: this.turbo.checked });
     } else if (event.target === this.theme) {
       this.changeTheme(this.theme.value);
+      this.pressSound(event);
     }
+  }
+
+  private pressSound(event: Event): void {
+    if (event.isTrusted) this.playFeedback('press');
   }
 }

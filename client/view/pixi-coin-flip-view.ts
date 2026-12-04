@@ -34,16 +34,20 @@ export class PixiCoinFlipView implements CoinFlipView {
     this.controls = new DomControls(
       root, themes, intent => this.emit(intent), id => this.changeTheme(id),
       enabled => this.audio.setEnabled(enabled),
+      cue => {
+        if (cue === 'press') this.audio.unlock();
+        this.audio.play(cue);
+      },
     );
     this.audio = new GameAudio(
       new WebAudioOutput(themes[0]?.soundProfile ?? 'classic'),
       state => this.controls.setAudioState(state),
-      (error: unknown) => console.warn('Audio unavailable; gameplay can continue.', error),
+      (error: unknown) => console.warn('Audio playback failed; gameplay can continue.', error),
     );
     scene.setCallbacks(command => this.finishPresentation(command), command => {
       this.audio.stop();
       this.emit({ type: 'presentation-failed', roundId: command.roundId, presentationId: command.presentationId });
-    });
+    }, fraction => this.audio.spinProgress(fraction));
     root.addEventListener('pointerup', event => {
       if (event.isTrusted) this.audio.unlock();
     }, { signal: this.events.signal, passive: true });

@@ -4,6 +4,8 @@ export interface AudioOutput {
   resume(): Promise<void>;
   play(cue: AudioCue): void;
   stop(): void;
+  startMusic(): void;
+  stopMusic(): void;
   suspend(): Promise<void>;
   setProfile(profile: SoundProfile): void;
   dispose(): Promise<void>;
@@ -11,6 +13,8 @@ export interface AudioOutput {
 
 export type AudioMode = 'locked' | 'ready' | 'unavailable' | 'disposed';
 export interface AudioState { readonly mode: AudioMode; readonly enabled: boolean }
+
+const SPIN_CUE_FRACTIONS = [0.18, 0.36, 0.56, 0.76];
 
 // Owns cosmetic audio only. No round commands, timers or economic state.
 export class GameAudio {
@@ -24,6 +28,7 @@ export class GameAudio {
   private generation = 0;
   private pending: AudioCue | null = null;
   private presentation: string | null = null;
+  private spinCueIndex = 0;
 
   constructor(output: AudioOutput, changed: (state: AudioState) => void, reportFailure: (error: unknown) => void) {
     this.output = output;
@@ -45,6 +50,9 @@ export class GameAudio {
       const pending = this.pending;
       this.pending = null;
       if (pending !== null) this.play(pending);
+      if (!this.canSound()) return;
+      try { this.output.startMusic(); }
+      catch (error: unknown) { this.reportFailure(error); }
     }, (error: unknown) => {
       this.resuming = false;
       if (generation === this.generation) this.fail(error);
@@ -63,9 +71,24 @@ export class GameAudio {
   }
 
   beginPresentation(identity: string): void {
-    this.stop();
+    if (this.presentation !== null) this.stop();
     this.presentation = identity;
+    this.spinCueIndex = 0;
     this.play('flip');
+  }
+
+  spinProgress(fraction: number): void {
+    if (this.presentation === null) return;
+    let nextIndex = this.spinCueIndex;
+    let threshold = SPIN_CUE_FRACTIONS[nextIndex];
+    while (threshold !== undefined && fraction >= threshold) {
+      nextIndex += 1;
+      threshold = SPIN_CUE_FRACTIONS[nextIndex];
+    }
+    if (nextIndex === this.spinCueIndex) return;
+    this.spinCueIndex = nextIndex;
+    // A delayed frame plays once instead of emitting several sounds at once.
+    if (this.mode === 'ready') this.play('spin');
   }
 
   finishPresentation(identity: string, won: boolean): boolean {
@@ -97,8 +120,14 @@ export class GameAudio {
 
   setProfile(profile: SoundProfile): void {
     if (this.mode === 'disposed') return;
-    this.stop();
-    this.output.setProfile(profile);
+    this.pending = null;
+    this.output.stop();
+    try {
+      this.output.setProfile(profile);
+      if (this.mode === 'ready') this.output.startMusic();
+    } catch (error: unknown) {
+      this.reportFailure(error);
+    }
   }
 
   stop(): void {
@@ -123,6 +152,7 @@ export class GameAudio {
     this.generation += 1;
     const presentation = this.presentation;
     this.stop();
+    this.output.stopMusic();
     this.presentation = presentation;
     if (this.mode !== 'unavailable') this.mode = 'locked';
     this.notify();
@@ -135,6 +165,7 @@ export class GameAudio {
     this.mode = 'unavailable';
     const presentation = this.presentation;
     this.stop();
+    this.output.stopMusic();
     this.presentation = presentation;
     this.notify();
     this.reportFailure(error);

@@ -18,15 +18,15 @@ The following sections record open verification and delivery work.
 | Check | Current evidence | Next verification |
 | --- | --- | --- |
 | Current round presentation and Settings | Chromium viewport checks cover synchronized count-up, stable controls, the full toss and theme switching across the presentation checkpoints. | Check the current build on the physical phone, including the toss, pulse and Settings interactions. |
-| Audio after the first tap | Flip, landing and win cues use gesture-activated Web Audio. The controller tests and browser Sound toggle checks passed. | Confirm audible cues and mute behavior on the physical phone. |
-| Slow replies during startup | The current build met the three-second target on all six timed reloads. The startup replies in those runs had zero injected delays. An earlier light-entry sample included one delayed quote. | Use a repeatable delay sequence on the current build to quantify startup under consecutive slow replies. See [PERFORMANCE.md](PERFORMANCE.md). |
+| Audio after the first tap | Desktop Chrome verified Web Audio playback events for controls, rotation, count-up and both theme loops with the supplied mock. | Confirm audible output, the music/effects mix and mute behavior on the physical phone. |
+| Slow replies during startup | The measured presentation build met the three-second target on all six timed reloads. The startup replies in those runs had zero injected delays. An earlier light-entry sample included one delayed quote. | Use a repeatable delay sequence on the current build to quantify startup under consecutive slow replies. See [PERFORMANCE.md](PERFORMANCE.md). |
 
 ## Delivery and validation still incomplete
 
 - **Performance coverage:** [PERFORMANCE.md](PERFORMANCE.md) now records the physical-phone
   loading results, exact network/cache conditions and initial HTTP transfer including
   chunks (163,186 B serial, 163,356 B prior parallel, 164,138 B light entry
-  and 166,132 B for the current app resources). The current build has three
+  and 166,132 B for the measured presentation build). That build has three
   measured reloads per fault setting. Desktop has a full-round check and one
   normal-round browser callback sample. Mobile
   frame times, CPU/GPU cost, memory, thermal stability and public-host loading

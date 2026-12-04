@@ -529,3 +529,15 @@ mock with fault injection disabled.
 - The app transferred 166,132 B across 12 HTTP 200 responses each time. The
   browser favicon request added 157 B. [PERFORMANCE.md](PERFORMANCE.md)
   contains the six rows and build references.
+
+## Expanded audio with both themes — 2026-12-04
+
+- A local production build in desktop Chrome with the supplied mock verified
+  first-gesture activation, control feedback, muting and replacing Solar's
+  loop with Jade's. Web Audio events showed four spin accents per checked
+  round and balance ticks during a normal-speed win.
+- A normal win, a loss and a Turbo win reached the confirmed balance. The
+  normal win produced count ticks; the loss and Turbo win did not.
+- The full suite passed 100 tests, four TypeScript checks and the Vite build.
+  Chrome automation verified playback events. Physical-phone audibility and
+  the device mix remain open.

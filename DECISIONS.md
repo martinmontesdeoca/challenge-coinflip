@@ -207,11 +207,11 @@ milliseconds, clamps long gaps and stops while idle/hidden. Critical controls
 remain native HTML, with keyboard operation and live status text.
 
 **Options:** Independent animation loops per effect or one scene clock; canvas-only
-input or semantic controls. For the three placeholder sounds, externally licensed
-clips/a library or native procedural Web Audio were considered. Native synthesis
-keeps the dependency/resource policy small and leaves a replaceable AudioOutput
-behind the lifecycle controller; it trades detailed recorded sound design for
-simple original cues.
+input or semantic controls. For the initial sounds, externally licensed clips,
+an audio library and native procedural Web Audio were considered. Native
+synthesis keeps the dependency/resource policy small and leaves a replaceable
+AudioOutput behind the lifecycle controller. The same approach supports six
+original effects and two low-volume theme loops.
 
 **Why:** One clock gives motion a clear owner and cleanup path. Keeping input
 semantic permits keyboard use without giving the View authority over outcomes.
@@ -222,7 +222,14 @@ oscillators (maximum 12 voices) and disconnect/close. Sound has no RNG or econom
 command. Normal scene cleanup preserves landing/win tails; interruption cancels
 them. Crucially, muted/unavailable audio retains completion identity so the View
 can still report animation completion and the Model can acknowledge the round.
-Seven isolated audio cases cover these lifecycle and failure boundaries.
+The spin cues follow four fractions of the actual animation, so Turbo naturally
+compresses their timing and reduced motion skips them. Balance ticks are spaced
+at least 96 ms apart and play only while the displayed balance rises toward the
+confirmed target. Immediate settlement in Turbo and reduced motion has no
+balance ticks. The theme profile selects the timbre and the loop composition.
+Each loop is synthesized lazily after audio activation and cached by profile.
+Sound and page visibility stop both effects and music; a theme change replaces
+the active loop. Automated checks cover these lifecycle and failure boundaries.
 
 **References:** [MDN Web Audio best practices](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices)
 and [Chrome autoplay policy](https://developer.chrome.com/blog/autoplay).
@@ -393,8 +400,8 @@ moves from its current angle through whole turns to the exact target face, uses
 cubic ease-out to slow the landing, and a sine-shaped lift for the toss arc.
 The earlier requesting state exposes network waiting separately. The coin uses
 its existing lift and slowdown without a separate hold or landing bounce.
-Flip audio starts with presentation; landing plays at completion,
-and a short rising win cue follows only for a positive server payout. Audio
+Flip audio starts with presentation, spin cues track the toss and landing
+plays at completion. A short rising win cue follows a positive server payout. Audio
 duration never delays acknowledgment. Both themes retain normal/Turbo motion
 values while classic/soft select different pitch/gain profiles.
 

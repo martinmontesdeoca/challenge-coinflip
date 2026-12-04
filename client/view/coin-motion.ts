@@ -17,6 +17,7 @@ export class CoinMotion {
   private target: CoinSide = 'heads';
 
   get running(): boolean { return this.progress < 1; }
+  get completedFraction(): number { return this.progress; }
 
   begin(target: CoinSide): void {
     this.target = target;

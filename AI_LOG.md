@@ -495,3 +495,17 @@ target. The app transferred 166,132 B per reload. The browser also requested
 a favicon, bringing the HTTP total to 166,289 B. The fixture recorded no
 injected delay on the startup replies in these samples. The report retains
 the older traces and describes the different collection methods.
+
+## 23. Expand round and control audio and give each theme its own music
+
+The candidate requested feedback while the coin spins, on control
+activation and during the balance count-up, plus a distinct soundtrack for
+each theme. Used the existing Web Audio layer to synthesize the new cues
+and two original loops. The rotation follows the scene timing and balance
+ticks follow the animated display. The existing Sound setting applies to
+both effects and music.
+
+Validated control feedback, mute, theme switching, a normal win, a loss
+and a Turbo win in local Chrome against the supplied mock. The suite passed
+100 tests, four type checks and the build. The browser check observed audio
+events. Listening on a physical phone remains open.

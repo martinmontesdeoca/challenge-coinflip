@@ -51,8 +51,11 @@ immediately. Settlement is already confirmed when the count begins.
 Open **Settings** in the header to toggle **Sound** and switch **Theme**.
 Solar has a sun and crescent. Jade has mountains and a lotus. The main
 coin and keyboard-accessible side picker use the same theme images.
-Flip, landing and win cues use gesture-activated Web Audio. The View can
-finish a round with sound muted or unavailable.
+Six Web Audio effects cover controls, launch, spin, landing, win and the
+rising balance count. Solar has a brighter, quicker loop, and Jade has a
+slower, softer melody. The first interaction activates audio. Sound mutes
+both the effects and the theme music. Turbo and reduced motion show the
+balance immediately, so there are no count ticks in those modes.
 
 This is the supplied unauthenticated demo protocol. A browser-shared player ID
 and per-tab session ID preserve the demo context; they are not production
@@ -83,7 +86,7 @@ Node tests and tool configuration.
 See ARCHITECTURE.md, DECISIONS.md, AI_LOG.md, BASELINE.md, KNOWN_GAPS.md and
 client/assets/README.md for boundaries, reasoning, validation and the texture contract.
 The browser starts the server connection before importing the PixiJS View.
-On the Moto G(60)s, the current build reached its first eligible Flip in
+On the Moto G(60)s, the measured presentation build reached its first eligible Flip in
 1.93–2.06 s across three reloads per mock fault setting. The app transferred
 166,132 B per reload, including the renderer chunks. The timed startup replies
 had zero injected delays. [PERFORMANCE.md](PERFORMANCE.md) records the profile,

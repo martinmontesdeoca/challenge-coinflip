@@ -25,8 +25,10 @@ flowchart LR
   actual payout comes from the confirmed round.
 - **View:** HTML provides controls and values. PixiJS renders the supplied
   coin result. The View owns the toss, win pulse, synchronized count-up,
-  visual themes and gesture-activated audio. Turbo and reduced motion
-  affect presentation timing. Resources are released on disposal.
+  visual themes and gesture-activated audio. Spin cues follow elapsed animation
+  progress, and count cues follow the shared display counter. Theme profiles
+  select a synthesized music loop. Turbo and reduced motion affect presentation
+  timing. Resources are released on disposal.
 - **Server adapter:** MockGamePort translates wire data and owns quotes and
   the demo session. RpcSocket correlates replies, validates messages and
   owns timeouts, connection generations and client ping/pong.

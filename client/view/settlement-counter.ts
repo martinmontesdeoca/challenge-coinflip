@@ -2,6 +2,7 @@ import type { Scheduler } from '../runtime/scheduler.ts';
 
 const COUNT_DURATION_MS = 480;
 const COUNT_STEP_MS = 32;
+const BALANCE_SOUND_INTERVAL_MS = 96;
 
 interface Amounts {
   readonly payoutMinor: number | null;
@@ -17,14 +18,20 @@ export class SettlementCounter {
   private target: SettlementDisplay = { roundId: null, payoutMinor: null, balanceMinor: null };
   private displayed: Amounts = { payoutMinor: null, balanceMinor: null };
   private cancelStep: (() => void) | null = null;
+  private lastBalanceSoundMs = 0;
   private disposed = false;
 
   private readonly scheduler: Scheduler;
   private readonly display: (amounts: Amounts) => void;
+  private readonly balanceTick: () => void;
 
-  constructor(scheduler: Scheduler, display: (amounts: Amounts) => void) {
+  constructor(
+    scheduler: Scheduler, display: (amounts: Amounts) => void,
+    balanceTick: () => void,
+  ) {
     this.scheduler = scheduler;
     this.display = display;
+    this.balanceTick = balanceTick;
   }
 
   show(target: SettlementDisplay, animate: boolean): void {
@@ -52,7 +59,9 @@ export class SettlementCounter {
       ? Math.min(previousBalance, target.balanceMinor)
       : target.balanceMinor;
     this.write({ payoutMinor: 0, balanceMinor: balanceStart });
-    this.schedule(this.scheduler.now(), target.payoutMinor, balanceStart, target.balanceMinor);
+    const startedAtMs = this.scheduler.now();
+    this.lastBalanceSoundMs = startedAtMs;
+    this.schedule(startedAtMs, target.payoutMinor, balanceStart, target.balanceMinor);
   }
 
   finish(): void {
@@ -77,12 +86,19 @@ export class SettlementCounter {
 
     this.cancelStep = this.scheduler.after(Math.min(COUNT_STEP_MS, remainingMs), () => {
       this.cancelStep = null;
-      const fraction = Math.min(1, Math.max(0, (this.scheduler.now() - startedAtMs) / COUNT_DURATION_MS));
+      const nowMs = this.scheduler.now();
+      const fraction = Math.min(1, Math.max(0, (nowMs - startedAtMs) / COUNT_DURATION_MS));
       const eased = 1 - (1 - fraction) ** 2;
       const balanceMinor = balanceStart === null || balanceTarget === null
         ? balanceTarget
         : balanceStart + Math.floor((balanceTarget - balanceStart) * eased);
+      const previousBalance = this.displayed.balanceMinor;
       this.write({ payoutMinor: Math.floor(payoutMinor * eased), balanceMinor });
+      if (fraction < 1 && balanceMinor !== null && previousBalance !== null &&
+          balanceMinor > previousBalance && nowMs - this.lastBalanceSoundMs >= BALANCE_SOUND_INTERVAL_MS) {
+        this.lastBalanceSoundMs = nowMs;
+        this.balanceTick();
+      }
       this.schedule(startedAtMs, payoutMinor, balanceStart, balanceTarget);
     });
   }

@@ -6,10 +6,11 @@ import { ManualScheduler } from './manual-scheduler.ts';
 function setup() {
   const scheduler = new ManualScheduler(0);
   const seen: [number | null, number | null][] = [];
+  const audibleSteps: number[] = [];
   const counter = new SettlementCounter(scheduler, ({ payoutMinor, balanceMinor }) => {
     seen.push([payoutMinor, balanceMinor]);
-  });
-  return { counter, scheduler, seen };
+  }, () => audibleSteps.push(scheduler.now()));
+  return { counter, scheduler, seen, audibleSteps };
 }
 
 const debitedBalance = { roundId: null, payoutMinor: null, balanceMinor: 97_500 };
@@ -110,4 +111,21 @@ test('a win with no lower confirmed balance still counts only its payout', () =>
   scheduler.advance(480);
   assert.deepEqual(seen.filter(([payout]) => payout === 0), [[0, 102_250], [0, 102_250]]);
   assert.ok(seen.every(([payout, balance]) => payout === null || balance === 102_250));
+});
+
+test('sound follows rising balance only and stops when Turbo completes the count', () => {
+  const { counter, scheduler, audibleSteps } = setup();
+  counter.show(debitedBalance, true);
+  counter.show(loss, true);
+  scheduler.advance(480);
+  assert.deepEqual(audibleSteps, []);
+  counter.show(win, true);
+  scheduler.advance(256);
+  assert.deepEqual(audibleSteps, [576, 672]);
+  counter.show(win, false);
+  scheduler.advance(480);
+  assert.deepEqual(audibleSteps, [576, 672]);
+  counter.show({ ...win, roundId: 'duplicate-balance' }, true);
+  scheduler.advance(480);
+  assert.deepEqual(audibleSteps, [576, 672]);
 });

@@ -1,4 +1,4 @@
-export type AudioCue = 'flip' | 'land' | 'win';
+export type AudioCue = 'press' | 'flip' | 'spin' | 'land' | 'win' | 'count';
 export type SoundProfile = 'classic' | 'soft';
 
 export interface Tone {
@@ -11,6 +11,12 @@ export interface Tone {
 }
 
 const cues: Readonly<Record<AudioCue, readonly Tone[]>> = {
+  press: [{ wave: 'triangle', frequencyHz: 580, endFrequencyHz: 420, delaySeconds: 0, durationSeconds: 0.05, gain: 0.032 }],
+  spin: [
+    { wave: 'triangle', frequencyHz: 900, endFrequencyHz: 420, delaySeconds: 0, durationSeconds: 0.045, gain: 0.033 },
+    { wave: 'sine', frequencyHz: 1850, endFrequencyHz: 1200, delaySeconds: 0.004, durationSeconds: 0.027, gain: 0.012 },
+  ],
+  count: [{ wave: 'sine', frequencyHz: 690, endFrequencyHz: 990, delaySeconds: 0, durationSeconds: 0.048, gain: 0.027 }],
   flip: [
     { wave: 'triangle', frequencyHz: 240, endFrequencyHz: 720, delaySeconds: 0, durationSeconds: 0.12, gain: 0.035 },
     { wave: 'triangle', frequencyHz: 540, endFrequencyHz: 180, delaySeconds: 0.09, durationSeconds: 0.16, gain: 0.025 },
