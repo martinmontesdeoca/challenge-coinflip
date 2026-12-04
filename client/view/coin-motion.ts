@@ -1,5 +1,7 @@
 import type { CoinSide } from '../model/contracts.ts';
 
+export const MAX_FLIP_LIFT = 62;
+
 export interface CoinPose {
   readonly side: CoinSide;
   readonly scaleX: number;
@@ -39,7 +41,7 @@ export class CoinMotion {
     return {
       side: cosine >= 0 ? 'heads' : 'tails',
       scaleX: Math.max(0.035, Math.abs(cosine)),
-      lift: this.running ? Math.sin(Math.PI * this.progress) * 62 : 0,
+      lift: this.running ? Math.sin(Math.PI * this.progress) * MAX_FLIP_LIFT : 0,
     };
   }
 

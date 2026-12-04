@@ -174,21 +174,28 @@ Rejecting unknown IDs and invalid configuration makes critical asset failures
 explicit. The manifest never controls game economics or executes scripts.
 
 **Tradeoff:** Four small SVG faces are loaded at startup for synchronous theme
-switching. This is a simple resource policy, not evidence of meeting the
+switching. The side picker reuses the active theme's two face URLs, with no
+new art catalog or change to the selection command. This is a simple resource policy, not evidence of meeting the
 three-second network target. New IDs need explicit catalog registration.
 
 **Before interaction:** Vite loads the entry/modules and theme configuration;
 CoinTextures then loads the four catalog faces before scene creation. The startup
 bar reports texture-count progress over 80% and scene completion over the remainder.
 It is not a byte-weighted progress report for JavaScript download, nor confirmation
-that the session/quote is ready. Boot then connects; play remains gated by Model
-state. No external font, audio file or optional scene is loaded. Web Audio is
+that the session/quote is ready. Boot starts the connection before importing
+the View. Play waits for both the attached View and Model eligibility. No external font, audio file or optional scene is loaded. Web Audio is
 constructed/resumed only on an allowed gesture; synthesized tones have no asset
 fetch. This avoids an audio dependency/download without claiming measured savings.
 
 **Revisit:** Measure the complete cold-load dependency graph before choosing
 lazy loading. Loading only the selected theme would reduce upfront work at the
 cost of asynchronous theme switching and additional failure handling.
+
+The candidate requested different artwork for Jade to demonstrate this
+boundary. Its mountain and lotus replace the existing Jade SVGs. The theme
+manifest, texture IDs and switching logic already support those files. The
+browser showed both new designs and kept the displayed round result when
+switching from Solar to Jade.
 
 ## D06 — Own animation/audio lifecycle, with semantic controls outside canvas
 
@@ -222,8 +229,14 @@ and [Chrome autoplay policy](https://developer.chrome.com/blog/autoplay).
 
 **Tradeoff:** DOM and canvas share layout responsibilities. Input drafts must
 not enable a command for an amount different from the Model's selection.
-Browser review found and corrected draft synchronization: input events update
-the Model; invalid drafts block play and restore the last valid amount on blur.
+Browser review found and corrected draft synchronization. Input events update
+the Model. Invalid drafts block play and restore the last valid amount on blur.
+
+The candidate asked to group Sound and Theme in Settings. Moving those
+controls out of the board leaves Turbo beside Flip for use during a round.
+A native HTML disclosure provides keyboard operation. The overlay keeps
+the board in place, and Escape dismisses it and returns focus to Settings.
+The demo uses English, which satisfies the brief without a locale selector.
 
 **Revisit:** Check native control focus/live announcements with assistive technology
 and check pause/resume on physical devices. Current keyboard/viewport checks do
@@ -378,8 +391,9 @@ has been no comparative timing experiment or user study.
 **Decision:** Start the visual flip only after a confirmed result. CoinMotion
 moves from its current angle through whole turns to the exact target face, uses
 cubic ease-out to slow the landing, and a sine-shaped lift for the toss arc.
-The earlier requesting state exposes network waiting separately. There is no
-separate anticipation hold, landing bounce or visual win celebration yet. Flip audio starts with presentation; landing plays at completion,
+The earlier requesting state exposes network waiting separately. The coin uses
+its existing lift and slowdown without a separate hold or landing bounce.
+Flip audio starts with presentation; landing plays at completion,
 and a short rising win cue follows only for a positive server payout. Audio
 duration never delays acknowledgment. Both themes retain normal/Turbo motion
 values while classic/soft select different pitch/gain profiles.
@@ -387,7 +401,17 @@ values while classic/soft select different pitch/gain profiles.
 **Options:** A fixed frame-count animation, renderer-independent elapsed-time
 motion, or a richer multi-stage anticipation/landing/celebration sequence. The
 elapsed-time baseline was implemented; the richer sequence was not tried and
-must not be described as a rejected prototype.
+must not be described as a rejected prototype. For payout, an immediate display
+was the earlier baseline. A linear count and a short ease-out were considered.
+The View now counts from zero to the confirmed amount over 480 ms, rounding
+each displayed step to an integer minor unit. An ease-out gives visible progress
+early and slows near the final amount. Following the candidate's review, Balance
+uses the same count from the last displayed confirmed balance to the confirmed
+settlement balance when that balance increases. The View interpolates the two
+known endpoints. The Model applies the server balance as soon as settlement
+arrives. Losses, Turbo and reduced motion show both final amounts immediately.
+If Turbo is enabled during the count, both displays finish. Screen readers
+receive the confirmed values apart from the animated digits.
 
 **Why:** 1.6 seconds provides a readable toss/slowdown; 450 ms provides a shorter
 version of the same presentation. These are initial tuning values, not measured
@@ -397,24 +421,34 @@ acks; counts/balance use the confirmed settlement. Reduced motion completes
 without repeated spins. Delta clamping prevents one long paused frame from
 advancing the entire visual sequence.
 
-The View counts a confirmed win from zero to the server payout and animates an
-increasing Balance from the previously displayed value to the new confirmed
-balance. Both use one cancellable timer. Turbo, reduced motion and loss show the
-settled values immediately. The animation has no effect on acknowledgment.
-
 **Turbo boundary:** Switching Turbo selects duration for subsequent motion steps;
 it does not select a new target or issue economic commands. The final face comes
 from the existing round even when Turbo is changed during the animation.
 
 **Tried/corrected:** Browser review found excessive portrait scrolling and bet
-input synchronization problems; those were corrected. No alternative landing or
-celebration timing has been compared. Those layout/input corrections are evidence
-of review, not evidence for the chosen durations.
+input synchronization problems; those were corrected. The mobile result row
+was initially removed when unsettled and shifted the controls by 33 CSS px.
+Keeping it visible with placeholders produced zero movement in the measured
+round phases at 390 × 844, 844 × 390 and 1280 × 900. A connected desktop
+verification observed a normal 47.50-credit win count up in about 484 ms,
+an immediate zero on loss, and an immediate 47.50 on a Turbo win. In a follow-up
+normal win, Balance and Payout advanced together from 950.00 and 0.00 to 997.50
+and 47.50 across the same 15 observed steps. Turbo displayed both targets in
+one step. These are observed behaviors. Perceived timing and alternative landing styles have yet
+to be compared with users.
 
-**Revisit:** Compare shorter/longer normal durations and a brief anticipation/landing
-cue on a real phone; verify the payout timing and implemented audio without delaying or
-duplicating economic effects. Record what was actually tried before claiming a
-preferred celebration sequence.
+**Revisit:** Check the count, landing and audible cues on a real phone. A richer
+visual celebration can be evaluated separately from settlement and result accuracy.
+The implemented cue is a 360 ms lift and scale pulse on the confirmed winning
+coin, using the same scene ticker. It has no layout effect and is skipped for
+Turbo, reduced motion or a hidden tab. A browser round verified the normal
+win cue and its absence in loss and Turbo. No timing preference study is claimed.
+
+The candidate observed the coin clipping at the top of its toss. The canvas
+now reserves room for the full arc and win pulse by fitting the scene once
+per resize or theme selection. The canvas dimensions and normal/Turbo
+durations are unchanged. This keeps the result and controls stable while
+providing enough space for larger coin diameters supported by the manifest.
 
 ## D12 — Correct AI output using observable regressions
 
@@ -452,10 +486,12 @@ cases. After live potential win and the dedicated INTERNAL case, the combined
 client run passed 19 isolated / 12 real-server cases. The audio checkpoint adds
 seven isolated lifecycle/failure cases: 26 isolated / 12 real-server (38 total)
 pass. Parallel startup adds one integration case and extends the open-round
-reload regression: 26 isolated / 13 real-server cases (39 total). All four
-TypeScript configurations and the production build pass. The settlement counter
-brings the total to 33 isolated and 13 real-server cases.
-This is functional evidence, not a performance measurement.
+reload regression: 26 isolated / 13 real-server cases (39 total). The payout step
+adds seven isolated tests and extends the settlement identity check, for
+33 isolated / 13 real-server cases (46 total). The canvas-fit regression
+adds one isolated case, for 47 total. All four TypeScript configurations
+and the production build passed. Browser checks cover the settings controls,
+theme switching and a Turbo round with stable layout.
 
 **Decision:** Use controlled clocks, fault/delivery controls and a recording View
 for state/protocol assertions; use browser smoke checks for actual Pixi playback.
@@ -485,15 +521,15 @@ HTTP transfer in the last two reloads. All six light-entry reloads were below
 three seconds and transferred 164,138 B each. At 1280 × 900 on desktop, two
 full HTTP loads on the local mock took 488.5 and 211.3 ms to first eligible Flip,
 and a normal round settled once after keyboard activation. Desktop and phone
-used different network and measurement conditions. PERFORMANCE.md records
-the samples and their limits.
+used different network and measurement conditions. [PERFORMANCE.md](PERFORMANCE.md)
+records the samples and their limits.
 
 **Not established / why:** General low-end Android/iOS behavior, gameplay frame
 times, long-session resource stability, context restoration and a complete
 accessibility or security audit need different devices, profiling or dedicated
-scenarios. The payout and Balance count-up passed desktop round checks. Audio has isolated lifecycle/failure coverage;
-physical first-tap/audibility is not independently confirmed by that coverage or
-the candidate's report that the game works on the phone. Potential win and INTERNAL
+scenarios. The count-up is checked on desktop. Audio has isolated lifecycle
+and failure coverage, and the Settings toggle was exercised in Chromium.
+Physical first-tap audio and audible output still need verification. Potential win and INTERNAL
 rejection have dedicated coverage. Remaining limits are not all accepted scope
 cuts; see KNOWN_GAPS.
 
@@ -590,5 +626,5 @@ on invalid zero and restoration of 25 / 47.50 on blur. These are functional chec
 not device/network performance measurements.
 
 **Revisit:** If bet precision or quote format changes, revise this display contract
-with the server; do not extend its assumptions silently. Keep future count-up,
+with the server; do not extend its assumptions silently. Keep the payout count-up,
 audio and celebrations independent of the estimate and settlement authority.

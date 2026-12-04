@@ -1,1 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6f1d3"/><stop offset=".5" stop-color="#80d4bc"/><stop offset="1" stop-color="#307d6b"/></linearGradient><radialGradient id="face" cx=".35" cy=".25" r=".9"><stop stop-color="#b6f1d3"/><stop offset="1" stop-color="#80d4bc"/></radialGradient></defs><circle cx="128" cy="131" r="119" fill="#307d6b"/><circle cx="128" cy="126" r="118" fill="url(#rim)" stroke="#b6f1d3" stroke-width="1.5"/><circle cx="128" cy="126" r="104" fill="url(#face)" stroke="#307d6b" stroke-width="2"/><circle cx="128" cy="126" r="95" fill="none" stroke="#307d6b" stroke-opacity=".6" stroke-width="1.5" stroke-dasharray="2 5"/><g fill="none" stroke="#255c52" stroke-width="4" stroke-linecap="round"><circle cx="128" cy="128" r="27"/><path d="M128 82v-12m0 116v-12m46-46h12M70 128h12m79-33 9-9m-84 84 9-9m66 0 9 9M86 86l9 9"/></g><path d="M110 193h36M110 59h36" stroke="#255c52" stroke-width="2" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fcf1bc"/>
+      <stop offset=".48" stop-color="#9ac9a4"/>
+      <stop offset="1" stop-color="#467e69"/>
+    </linearGradient>
+    <radialGradient id="stone" cx=".36" cy=".27" r=".83">
+      <stop stop-color="#387b63"/>
+      <stop offset="1" stop-color="#143b34"/>
+    </radialGradient>
+  </defs>
+  <circle cx="128" cy="131" r="119" fill="#214c40"/>
+  <circle cx="128" cy="126" r="118" fill="url(#rim)" stroke="#d2e5b7" stroke-width="1.5"/>
+  <circle cx="128" cy="126" r="105" fill="#315f51" stroke="#17453b" stroke-width="2"/>
+  <circle cx="128" cy="126" r="96" fill="url(#stone)" stroke="#a4cda7" stroke-width="1.5"/>
+  <circle cx="128" cy="126" r="86" fill="none" stroke="#96c5a1" stroke-width="1.5" opacity=".45"/>
+  <path d="m128 39 5 5-5 5-5-5zm0 164 5 5-5 5-5-5zM46 121l5 5-5 5-5-5zm164 0 5 5-5 5-5-5z" fill="#d9e9b6"/>
+  <path d="m57 156 34-45 15 18 27-46 56 73H57Z" fill="#e5e9b4" stroke="#153f35" stroke-width="3" stroke-linejoin="round"/>
+  <path d="m107 129 26-46 14 18-14 2-11 19-6-3z" fill="#fff8ce"/>
+  <path d="m65 155 26-34 13 16 10-9 28 27zm70-34 10-6 31 41h-28z" fill="#91c6a2"/>
+  <path d="M64 168c16-4 28-4 42 0s27 4 43 0 29-4 43 0" fill="none" stroke="#d0e3b1" stroke-width="5" stroke-linecap="round"/>
+  <path d="M98 181c10-2 18-2 30 0s22 2 30 0" fill="none" stroke="#9dc8a4" stroke-width="3" stroke-linecap="round"/>
+  <path d="m170 78 4 8 9 4-9 4-4 8-4-8-9-4 9-4z" fill="#e5e9b4"/>
+</svg>

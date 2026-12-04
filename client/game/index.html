@@ -12,18 +12,24 @@
     <header class="topbar">
       <a class="brand" href="./" aria-label="Coin Flip home"><span class="brand-mark" aria-hidden="true">C</span><span data-text="title">Coin Flip</span></a>
       <span id="connection" class="connection" role="status">Offline</span>
+      <details id="settings" class="settings">
+        <summary class="settings-toggle" data-text="settings">Settings</summary>
+        <div class="settings-panel">
+          <label class="settings-row control-toggle">
+            <span id="sound-label" data-text="sound">Sound</span>
+            <span class="toggle-hit-area"><input id="sound" type="checkbox" checked><span class="switch" aria-hidden="true"></span></span>
+          </label>
+          <div class="settings-row">
+            <label for="theme" data-text="theme">Theme</label>
+            <select id="theme" disabled></select>
+          </div>
+        </div>
+      </details>
     </header>
-    <section class="intro">
-      <p class="eyebrow" data-text="eyebrow">A LITTLE LUCK. YOUR CALL.</p>
-      <h1 id="game-title" data-text="heading">Choose your side.</h1>
-      <p class="subtitle" data-text="subtitle">One coin. Two possibilities.</p>
-    </section>
+    <h1 id="game-title" data-text="heading">Choose your side.</h1>
     <div class="board">
       <section class="visual-panel" aria-label="Coin and results">
-        <div class="visual-toolbar">
-          <span class="visual-label">THE COIN</span>
-          <label class="theme-label"><span data-text="theme">Coin style</span><select id="theme" aria-label="Coin style" disabled></select></label>
-        </div>
+        <span class="visual-label">THE COIN</span>
         <div id="scene" class="scene" aria-hidden="true"></div>
         <div id="startup" class="startup" role="status">
           <span id="startup-text">Preparing your coin</span>
@@ -31,27 +37,46 @@
         </div>
         <div class="result-panel">
           <p class="result-kicker" data-text="result">Result</p>
-          <p id="result" class="result-text" aria-live="polite">Your next story starts with a flip.</p>
+          <p id="result" class="result-text" aria-live="polite">No result yet</p>
           <div class="result-details"><span>Applied <strong id="applied">—</strong></span><span>Payout <strong id="payout" aria-hidden="true">—</strong></span></div>
           <span id="payout-announcement" class="sr-only" aria-live="polite" aria-atomic="true"></span>
         </div>
       </section>
       <section class="controls-panel" aria-label="Game controls">
-        <div class="balance-block"><span class="label" data-text="balance">Balance</span><strong id="balance" aria-hidden="true">—</strong><span id="balance-confirmed" class="sr-only">—</span><span class="credits-label">DEMO CREDITS</span></div>
-        <div class="stats">
-          <div><span class="label" data-text="wins">Wins</span><strong id="wins">0</strong></div>
-          <div><span class="label" data-text="losses">Losses</span><strong id="losses">0</strong></div>
-          <div><span class="label" data-text="quote">Multiplier</span><strong id="multiplier">—</strong></div>
+        <div class="account-summary">
+          <div class="balance-block">
+            <span class="label" data-text="balance">Balance</span>
+            <strong id="balance" aria-hidden="true">—</strong>
+            <span id="balance-confirmed" class="sr-only">—</span>
+          </div>
+          <div class="stats" aria-label="Round record">
+            <div><span class="label" data-text="wins">Wins</span><strong id="wins">0</strong></div>
+            <div><span class="label" data-text="losses">Losses</span><strong id="losses">0</strong></div>
+          </div>
         </div>
-        <label class="bet-label" for="bet" data-text="bet">Your bet</label>
-        <div class="bet-input"><span aria-hidden="true">◈</span><input id="bet" type="number" required min="1" max="5000" step="1" inputmode="numeric" value="10" aria-describedby="bet-hint" disabled><span class="unit">credits</span></div>
-        <p id="bet-hint" class="hint" data-text="betHint">Whole credits · 1–5,000</p>
-        <div class="potential-win"><span data-text="potentialWin">Potential win (estimate)</span><output id="potential-win" aria-live="polite" aria-atomic="true">—</output></div>
         <fieldset class="side-picker"><legend data-text="side">Your side</legend>
-          <button class="side-button" type="button" data-pick="heads" aria-pressed="true" disabled><span class="side-symbol" aria-hidden="true">H</span><span data-text="heads">Heads</span></button>
-          <button class="side-button" type="button" data-pick="tails" aria-pressed="false" disabled><span class="side-symbol" aria-hidden="true">T</span><span data-text="tails">Tails</span></button>
+          <div class="side-options">
+            <button class="side-button" type="button" data-pick="heads" aria-pressed="true" disabled><img class="side-coin" alt="" width="52" height="52"><span data-text="heads">Heads</span></button>
+            <button class="side-button" type="button" data-pick="tails" aria-pressed="false" disabled><img class="side-coin" alt="" width="52" height="52"><span data-text="tails">Tails</span></button>
+          </div>
         </fieldset>
-        <div class="play-options"><label class="turbo-label"><input id="sound" type="checkbox" checked><span class="switch" aria-hidden="true"></span><span id="sound-label" data-text="sound">Sound</span></label><label class="turbo-label"><input id="turbo" type="checkbox" disabled><span class="switch" aria-hidden="true"></span><span data-text="turbo">Turbo</span></label></div>
+        <div class="wager">
+          <div class="wager-input">
+            <label class="bet-label" for="bet" data-text="bet">Your bet</label>
+            <div class="bet-input">
+              <input id="bet" type="number" required min="1" max="5000" step="1" inputmode="numeric" value="10" aria-describedby="bet-hint" disabled>
+            </div>
+            <p id="bet-hint" class="hint" data-text="betHint">1–5,000 · whole credits</p>
+          </div>
+          <dl class="quote-summary">
+            <div><dt data-text="quote">Multiplier</dt><dd id="multiplier">—</dd></div>
+            <div class="potential-win"><dt data-text="potentialWin">Est. win</dt><dd><output id="potential-win" aria-live="polite" aria-atomic="true">—</output></dd></div>
+          </dl>
+        </div>
+        <label class="play-options control-toggle">
+          <span class="toggle-hit-area"><input id="turbo" type="checkbox" disabled><span class="switch" aria-hidden="true"></span></span>
+          <span data-text="turbo">Turbo</span>
+        </label>
         <button id="flip" class="flip-button" type="button" data-text="flip" disabled>Flip coin</button>
         <button id="retry" class="retry-button" type="button" data-text="retry" hidden>Reconnect</button>
         <p id="notice" class="notice" role="status">Waiting for a connection. Play is unavailable.</p>

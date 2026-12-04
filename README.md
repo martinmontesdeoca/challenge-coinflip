@@ -2,6 +2,10 @@
 
 ## Connected client — MVP and PixiJS
 
+The submission source is on
+[`codex/coinflip-client`](https://github.com/martinmontesdeoca/challenge-coinflip/tree/codex/coinflip-client).
+The repository's default branch, `main`, carries the supplied starter.
+
 The TypeScript client uses Model–View–Presenter, PixiJS 8.23.0 and an injected
 MockGamePort. Quotes, results, applied multipliers, payouts and balances come
 from the supplied server. The View contains no socket or game-outcome logic.
@@ -33,15 +37,22 @@ current server quote, shown separately from the actual round payout. It updates
 on bet/quote changes and shows an absent value while a valid matching quote is
 unavailable. Turbo changes visual timing only. Recovery resumes
 open rounds after disconnect/reload; a replaced tab stops reconnecting.
-Solar/Jade are interchangeable presentation themes with semantic HTML controls.
-Flip, landing and win cues use gesture-activated Web Audio, with a Sound toggle.
-Muting, interruption or unavailable audio does not block round completion. Themes
-select validated classic/soft sound profiles; no external audio download is used.
+The coin and result share one panel. The second panel contains Balance,
+the side picker, the bet and estimate, Turbo and Flip. The panels stack on
+narrow screens. Applied and Payout keep their positions through the round,
+and the scene reserves space for the full toss. A confirmed normal-speed
+win gives the coin a brief pulse.
 
-The View counts a confirmed win from zero to the server payout and animates an
-increasing Balance from the previously displayed value to the new confirmed
-balance. Both use one cancellable timer. Turbo, reduced motion and loss show the
-settled values immediately. The animation has no effect on acknowledgment.
+On a win, Payout counts up from zero. When the confirmed balance increases,
+Balance counts up alongside it from the last displayed amount. Both end at
+the server values. Loss, Turbo and reduced motion show the final amounts
+immediately. Settlement is already confirmed when the count begins.
+
+Open **Settings** in the header to toggle **Sound** and switch **Theme**.
+Solar has a sun and crescent. Jade has mountains and a lotus. The main
+coin and keyboard-accessible side picker use the same theme images.
+Flip, landing and win cues use gesture-activated Web Audio. The View can
+finish a round with sound muted or unavailable.
 
 This is the supplied unauthenticated demo protocol. A browser-shared player ID
 and per-tab session ID preserve the demo context; they are not production
@@ -55,13 +66,11 @@ pnpm run test:integration
 pnpm run build:client
 ```
 
-Checks cover 33 isolated tests and 13 integration cases against the actual supplied
-server. The integration harness uses controlled clocks and isolated fault/
-delivery controls; it is excluded from the browser bundle. Browser checks also
-exercise the connected PixiJS View. Cases include INTERNAL rejection without a
-repeated bet or invented result, and live estimates across quote changes/recovery.
-Device/network performance is not established
-by these tests.
+Checks cover 34 isolated tests and 13 integration cases against the supplied
+server. These include live quote changes, recovery, INTERNAL rejection and
+a regression for the toss and win pulse in a compact canvas. Chromium viewport
+checks exercise the connected PixiJS View and the Settings controls.
+[BASELINE.md](BASELINE.md) records which build and viewport each check used.
 
 The build is in dist/client. After building, `pnpm run preview:client` serves it
 at http://127.0.0.1:4173/ with the same local proxy. Static deployment needs its
@@ -73,14 +82,10 @@ Node tests and tool configuration.
 
 See ARCHITECTURE.md, DECISIONS.md, AI_LOG.md, BASELINE.md, KNOWN_GAPS.md and
 client/assets/README.md for boundaries, reasoning, validation and the texture contract.
-KNOWN_GAPS distinguishes incomplete requirements from existing implementation
-boundaries. The browser starts the server connection before importing the PixiJS
-View. On the Moto G(60)s, the current build reached an eligible Flip in 2.74–2.86 s
-across three reloads with mock faults disabled and three with faults enabled.
-It transferred 164,138 B on each reload, including renderer chunks.
-[PERFORMANCE.md](PERFORMANCE.md) records those conditions and results, plus the
-desktop 1280 × 900 measurements. A real desktop round settled once with the
-supplied mock. BASELINE.md records the control checks.
+The browser starts the server connection before importing the PixiJS View.
+[PERFORMANCE.md](PERFORMANCE.md) records the earlier physical-phone loading
+series and desktop measurements. The latest UI has Chromium functional
+coverage in [BASELINE.md](BASELINE.md).
 
 ## What this is
 

@@ -13,6 +13,16 @@ const catalog: Readonly<Record<string, string>> = {
 
 export const textureIds: ReadonlySet<string> = new Set(Object.keys(catalog));
 
+export function coinFaceUrl(theme: CoinTheme, side: CoinSide): string {
+  return textureUrl(theme.textures[side]);
+}
+
+function textureUrl(id: string): string {
+  const url = catalog[id];
+  if (url === undefined) throw new Error('Missing critical coin texture: ' + id);
+  return url;
+}
+
 export class CoinTextures {
   private readonly textures = new Map<string, Texture>();
   private readonly urls: string[] = [];
@@ -26,8 +36,7 @@ export class CoinTextures {
     try {
       for (const id of ids) {
         signal.throwIfAborted();
-        const url = catalog[id];
-        if (url === undefined) throw new Error('Missing critical coin texture: ' + id);
+        const url = textureUrl(id);
         const texture = await Assets.load<unknown>(url);
         bank.urls.push(url);
         if (!(texture instanceof Texture)) throw new Error('Invalid coin texture: ' + id);

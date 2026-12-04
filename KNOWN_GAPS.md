@@ -1,9 +1,7 @@
-# Known gaps — connected mock checkpoint
+# Known gaps
 
-This is a status report, not a declaration that every unfinished feature has been
-removed from scope. The candidate requested documentation first and PERFORMANCE.md
-last. No additional omission of an expected game feature is approved by this file.
-Update these entries as implementation and verification advance.
+The first section records implementation boundaries and their rationale.
+The following sections record open verification and delivery work.
 
 ## Existing boundaries and their rationale
 
@@ -11,37 +9,33 @@ Update these entries as implementation and verification advance.
 | --- | --- | --- |
 | One coin-flip game with MVP boundaries; no generic multi-game engine | Keeps graphics replaceable without speculative framework code. The transport still imports a coin-flip decoder. | A second real mechanic establishes which contracts are actually shared; see D04/D09. |
 | Two local SVG themes and one elapsed-time coin scene | Demonstrates compatible visual replacement and clear asset ownership with a small original asset catalog. It does not provide new mechanics or a full art pipeline. | More symbols/effects or a measured loading/resource problem. |
-| WebGL is the requested renderer | One renderer path limits implementation scope. A dependency supporting other renderers does not establish application support for them. | Test target devices, context-loss behavior and an explicit fallback strategy. |
+| One WebGL renderer | One renderer path limits implementation scope. A dependency supporting other renderers does not establish application support for them. | Test target devices, context-loss behavior and an explicit fallback strategy. |
 | Counters cover the current Model's observed rounds | The protocol provides an open round and balance, not a historical win/loss aggregate. A new page cannot reconstruct all previous totals honestly. | A server history/aggregate contract; do not persist local counters as authoritative history. |
 | Supplied mock source, rules and fixtures remain unchanged | Preserves the challenge's integration authority. Client validation/recovery stays in the adapter and Model. | A separately reviewed protocol or dependency change, not a silent workaround in game presentation. |
 
-## Expected game behavior still incomplete
+## Physical-phone verification still open
 
-These are requirements to finish or explicitly discuss with the candidate. Their
-absence is not a decision to omit them from the final submission.
-
-| Requirement | Current state | Impact / next verification |
+| Check | Current evidence | Next verification |
 | --- | --- | --- |
-| Physical-phone payout presentation | Desktop round checks cover simultaneous payout and Balance count-up. | Verify the settlement display on a physical phone. |
-| Mobile audio verification | Gesture-activated flip/landing/win, mute and failure/pause handling are implemented with original procedural cues. | Complete physical first-tap/audibility checks; controller tests alone do not prove audible output on every browser. |
-| First interactive within 3 seconds on the specified mobile network | The light-entry build met the target on 3 of 3 reloads with faults disabled and 3 of 3 with faults enabled. | Three timed reloads with faults enabled included one delayed quote. More samples under consecutive delays and on additional devices are needed for a broader claim. See PERFORMANCE.md. |
+| Current round presentation and Settings | Chromium viewport checks cover synchronized count-up, stable controls, the full toss and theme switching across the presentation checkpoints. | Check the current build on the physical phone, including the toss, pulse and Settings interactions. |
+| Audio after the first tap | Flip, landing and win cues use gesture-activated Web Audio. The controller tests and browser Sound toggle checks passed. | Confirm audible cues and mute behavior on the physical phone. |
+| Startup on the physical phone | Earlier light-entry reloads include one observed delayed quote. | Repeat the phone loading check with the current presentation build. |
 
 ## Delivery and validation still incomplete
 
 - **Performance coverage:** [PERFORMANCE.md](PERFORMANCE.md) now records the physical-phone
   loading results, exact network/cache conditions and initial HTTP transfer including
   chunks (163,186 B serial, 163,356 B prior parallel and 164,138 B light entry).
-  The light-entry comparison covers three reloads per fault setting. Desktop
-  has a full-round check and one normal-round browser callback sample. Mobile
+  The light-entry comparison covers three reloads per fault setting. Desktop has a full-round check and one
+  normal-round browser callback sample. Mobile
   frame times, CPU/GPU cost, memory, thermal stability and public-host loading
   remain unmeasured.
-- **Public URL or real-phone recording:** Neither is included. Localhost previews
-  and desktop viewport emulation do not fulfill that delivery item. Deployment
-  needs an appropriate WebSocket route and an explicitly reviewed security boundary.
+- **Public URL or real-phone recording:** The remaining delivery item is a public
+  playable link or a short recording from a real phone. A hosted build needs
+  a reachable WebSocket mock. The current preview reaches the local mock.
 - **Physical devices:** The connected Moto G(60)s (Android 12, Chrome 158.0.8127.94)
   loads the audio build through USB; the candidate reports the game works on it.
-  That device was measured on the serial, prior parallel and light-entry builds.
-  See PERFORMANCE.md. Neither its functional report nor those loading samples establish
+  That device was measured on the serial, prior parallel and light-entry builds. See PERFORMANCE.md. Neither its functional report nor those loading samples establish
   gameplay FPS, memory/thermal stability or general low-end Android/iOS compatibility.
 - **Fault coverage:** Thirteen real-server client integration cases now include a
   dedicated INTERNAL rejection/recovery case and live quote estimates. They cover
@@ -51,9 +45,9 @@ absence is not a decision to omit them from the final submission.
   loss/restoration, real mobile background/resume and assistive-technology review
   have not been comprehensively verified. There is no automated browser E2E or
   visual-regression suite establishing all presentation behavior.
-- **Effort record:** TIME_LOG retains the declared 11:00 start. Pauses/end time and
-  cumulative active effort are not verified; the 12-hour budget must not be
-  reported as checked on the basis of elapsed chat time.
+- **Effort record:** [TIME_LOG.md](TIME_LOG.md) records the candidate's 11:00 start
+  and the ongoing interval. The active total requires the breaks, preparation
+  time and the final end time.
 
 The reason for naming these limits is that work so far established MVP, a replaceable
 View and authoritative server integration first. That ordering does not waive
@@ -74,11 +68,9 @@ a resumed same-session snapshot, it can reconcile that known settlement; an unkn
 settled outcome cannot be reconstructed from a null openRound or a balance alone.
 The supplied protocol does not provide a durable arbitrary-round lookup guarantee.
 
-The previous dependency audit found a high advisory in the starter's ws@8.22.1,
-[GHSA-37g9-w4hg-h9qr](https://github.com/websockets/ws/security/advisories/GHSA-37g9-w4hg-h9qr).
-It remains unresolved in this client checkpoint; BASELINE records the original
-finding and the maintainer's patched 8.x release. Preserving the starter for this
-change is not evidence that the dependency is safe or that the audit is clean.
+The starter lockfile resolves `ws` to 8.22.1. The maintainer lists 8.23.0
+as the patched 8.x release. Review and patch the dependency before exposing
+the mock publicly. [Maintainer advisory](https://github.com/websockets/ws/security/advisories/GHSA-37g9-w4hg-h9qr).
 
 ## Closed in the live potential-win step
 
@@ -88,8 +80,6 @@ change is not evidence that the dependency is safe or that the audit is clean.
 - INTERNAL rejection now has a dedicated real-server case: recoverable state,
   unchanged confirmed balance, no invented round/count and no automatic bet resend.
 
-Current evidence is 33 isolated / 13 real-server cases, independent type checks and a production build. The browser functional check used the available 494x893
-viewport; it is not a new 390x844 run. The later connected-phone functional
-confirmation and later quantitative loading measurements are recorded separately
-above and in PERFORMANCE.md. No security audit has been added. Earlier milestones in BASELINE remain
-historical evidence, not coverage of absent features.
+[BASELINE.md](BASELINE.md) records those earlier checks and later presentation
+checks, with the viewport and build identified at each checkpoint. The current
+client suite has 34 isolated tests and 13 real-server cases.

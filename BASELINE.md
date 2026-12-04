@@ -1,23 +1,21 @@
 # Starter baseline
 
-Date: 2026-12-04. This records setup, MVP, View and local mock integration.
+Date: 2026-12-04. This records implementation and validation checkpoints.
 
-## Current status — audio and connected-phone functional check
+## Current status
 
-- The client now connects through MockGamePort/RpcSocket. The provided server
-  source, fixtures, original tests/scripts and technical panel remain unchanged.
-- Existing MVP and View checkpoints are commits `603f75f` and `bc0b5da` in the candidate
-  fork. Integration adds no runtime dependency or lockfile change.
-- Presenter and the View contract stay independent of transport. Model and
-  composition add confirmed-session recovery and owned retry coordination.
-- The browser explicitly connects through the local Vite WebSocket proxy.
-  Server snapshots provide balance, quotes, rounds, applied multiplier and payout.
-- Twenty-six isolated tests and twelve integration cases against the actual server
-  pass, as do client/Node/tool type checks, the supplied project type check and
-  the production build. Prior setup/View/integration evidence below is historical.
-- Potential win is a labeled display estimate from a current server quote; it
-  cannot credit money or replace the round's actual payout. INTERNAL rejection
-  now has a dedicated no-resend/recovery regression.
+- The client uses the local Vite WebSocket proxy and supplied mock for quotes,
+  results, applied multipliers, payouts and balances. The Presenter projects the
+  live estimate from a current quote. The Model owns round identity and recovery.
+- The current View counts confirmed Payout and Balance together on eligible wins,
+  fits the full coin toss, and keeps result rows and controls in place. Settings
+  groups Sound and Theme. The updated Jade artwork loads in the main coin and
+  the side picker.
+- 47 client tests passed (34 isolated and 13 real-server), along with four
+  TypeScript configurations and the production build. The sections below retain
+  the evidence from each checkpoint, including Chromium viewport checks for the
+  latest UI. [PERFORMANCE.md](PERFORMANCE.md) records the earlier phone startup
+  and desktop measurements.
 
 ## Source and environment
 
@@ -446,3 +444,74 @@ mock with fault injection disabled.
   995.00 immediately. The result and confirmed balance came from the server.
 - 46 tests passed (33 isolated / 13 real-server) with four type checks and
   the production build. The local payout preview was refreshed to this build.
+
+## Stable round layout, selectable coin faces and win pulse — 2026-12-04
+
+- Reproduced the original 33 CSS pixel upward shift when starting a second
+  round in a 390 × 844 portrait viewport. The result row was removed while
+  unsettled and returned on settlement.
+- In the revised production build, observed zero movement in the measured
+  scene, result row, bet, Flip and footer bounds from waiting for the result
+  through settlement and the count-up. Checked 390 × 844 portrait (including
+  a consecutive round), 844 × 390 landscape and 1280 × 900 desktop. No
+  horizontal overflow in those checks. Landscape still uses vertical scroll.
+- Verified both images load, depict different faces, and both change together
+  when selecting Jade after Solar. Keyboard selection still sets Tails.
+  The selection faces share one bordered panel with a highlighted choice.
+  Both loaded at 42 × 42 CSS pixels in portrait and 52 × 52 in desktop.
+  At 390 × 844, Flip and the result row stayed fixed through settlement.
+- The new 360 ms visual pulse ran on an observed normal win and cleared.
+  It was absent for an observed defeat and a Turbo win. The result row stayed
+  fixed throughout. No newly measured FPS or physical-phone loading figures.
+- All 46 client tests, four TypeScript configurations and the production build
+  passed. Served the updated artifact through the existing local preview.
+
+## Roomier game layout (2026-12-04)
+
+- Visually checked the two-panel layout at 390 x 844 portrait and 1280 x 900
+  desktop. The result stays with the coin. The controls panel separates the
+  balance, side selection, stake with live estimate, and Flip action.
+- Ran one complete round per viewport at 390 x 844 portrait, 844 x 390
+  landscape and 1280 x 900 desktop in Chromium against an isolated supplied
+  mock. Selected Tails with Space and activated Flip with Enter. Applied,
+  Payout, the controls panel and Flip kept their measured bounds from Ready
+  through Settled. Checked that none of these viewports overflowed
+  horizontally. The landscape layout uses vertical scrolling.
+- All 46 client tests, four TypeScript configurations and the production
+  build passed.
+
+## Coin clipping and Jade art (2026-12-04)
+
+### Toss bounds
+
+- The scene sizes and centers the artwork for the full trajectory within the
+  existing canvas. The same transform accommodates the win pulse.
+- The regression samples the toss and checks the full pulse at three canvas
+  sizes using a shipped coin and the largest allowed theme diameter. In
+  Chromium portrait (390 x 844), a frame captured near the highest point
+  showed the whole Jade coin. One portrait round and one desktop round
+  (1280 x 900) with the supplied mock kept the scene, Applied, Payout,
+  controls and Flip bounds constant through settlement.
+- All 47 client tests, four TypeScript configurations and the production build
+  passed.
+
+### Theme artwork
+
+- Switched between Solar and Jade in the same running View. Observed the
+  mountain and lotus in the side picker and each face on the main coin.
+  After a round ended on Tails, switching from Solar to Jade showed the
+  lotus and preserved the Tails result. The two Jade SVGs retain 256 x 256
+  source dimensions and their existing manifest references.
+
+## Settings menu (2026-12-04)
+
+- Opened Settings with Enter and Space at 390 x 844 in Chromium. Tab moved
+  to the Sound toggle. Switched to Jade and confirmed both side textures
+  loaded. Escape returned focus to Settings. Clicking outside closed it.
+- Menu opening kept the scene, result row and Flip bounds fixed and caused
+  no horizontal overflow. After selecting Jade and muting, a Turbo round
+  against the supplied mock settled with the measured layout fixed.
+- In desktop Chromium, opened Settings by click and toggled Sound off and
+  on by clicking its label. This check covered the toggle state.
+- All 47 client tests, four TypeScript configurations and the production
+  build passed.

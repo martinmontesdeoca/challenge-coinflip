@@ -1,7 +1,7 @@
 # Performance — physical-phone loading
 
-Measured on 2026-12-04. This report contains actual loading measurements, not a
-claim that all performance or compatibility requirements are complete.
+Measured on 2026-12-04. Each loading series identifies its build. Phone
+loading figures describe the earlier light-entry build.
 
 ## Serial startup baseline — build and conditions
 
@@ -300,9 +300,17 @@ balance. For the count-up build, Vite reported 30.74 kB raw and 9.67 kB gzip
 for the main entry. The full initial HTTP transfer includes additional chunks
 and resources.
 
+A later layout check compared the positions of the results, scene and controls
+through round phases. At 390 × 844, removing and reinserting the result row had
+moved the controls by 33 CSS pixels in the previous build. The fixed rows
+and control bounds stayed stable at 390 × 844, 844 × 390 and 1280 × 900 in the
+build with the fixed rows. Later checks covered the roomier layout, the
+coin's full toss, Jade artwork and Settings. [BASELINE.md](BASELINE.md) records
+those functional viewport checks by checkpoint.
+
 ## Remaining performance verification
 
-Mobile Normal/Turbo frame-time percentiles, desktop Turbo frame timing,
+Mobile Normal/Turbo frame-time percentiles, desktop Turbo frame-time percentiles,
 CPU/GPU cost separation, peak win effects,
 long-session memory/thermal stability, theme-switch cost and background/resume
 remain unmeasured. The single PC callback sample does not establish actual GPU
@@ -315,9 +323,11 @@ needs separate measurement. These remain verification work, not approved omissio
 Use the production build and supplied mock from README. Attach Chrome remote
 DevTools to the physical phone, configure the exact custom network profile above,
 disable cache and CPU emulation, and turn screencasting off. Record and reload
-at least three times per build, inspect the named timing events, then read the full Network summary
-with the HTTP filter. Keep View initialization, first eligibility, load event and
-recording length separate. Use a controlled server/fault setup for causal or
+at least three times per build, inspect the named timing events, then read the
+full Network summary with the HTTP filter. A direct CDP run can use these same
+network conditions and read the User Timing marks and completed HTTP requests.
+Keep View initialization, first eligibility, load event and recording length
+separate. Use a controlled server/fault setup for causal or
 before/after comparisons and avoid publishing session identifiers or payloads.
 
 References: [Chrome custom throttling](https://developer.chrome.com/docs/devtools/settings/throttling),

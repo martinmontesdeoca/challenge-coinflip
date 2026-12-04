@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { parseTheme } from '../view/theme.ts';
 import { CoinMotion } from '../view/coin-motion.ts';
+import { fitCoinScene, WIN_LIFT, WIN_SCALE_BOOST } from '../view/coin-scene-layout.ts';
 
 const ids = new Set(['solar-heads', 'solar-tails', 'jade-heads', 'jade-tails']);
 
@@ -63,4 +64,26 @@ test('presentation timing clamps long gaps, rejects invalid deltas and cancels c
   motion.cancel();
   assert.equal(motion.running, false);
   assert.equal(motion.pose().lift, 0);
+});
+
+test('the toss and win pulse fit the canvas even at the compact portrait height', () => {
+  const solar = parseTheme(manifest('solar'), ids);
+  const largest = parseTheme({ ...solar, coinDiameter: 320 }, ids);
+  for (const [widthPx, heightPx] of [[264, 156], [480, 220], [566, 340]] as const) {
+    for (const theme of [solar, largest]) {
+      const { centerYPx, scale } = fitCoinScene(widthPx, heightPx, theme.coinDiameter);
+      const motion = new CoinMotion();
+      const radius = theme.coinDiameter / 2;
+      motion.begin('tails');
+      for (let frame = 0; frame <= 50; frame += 1) {
+        const { lift } = motion.advance(frame === 0 ? 0 : 20, 1000, false);
+        assert.ok(centerYPx - (lift + radius) * scale >= 4 - 1e-9);
+        assert.ok(centerYPx + (radius - lift) * scale <= heightPx - 4 + 1e-9);
+      }
+      const winRadius = radius * (1 + WIN_SCALE_BOOST);
+      const winCenterYPx = centerYPx - WIN_LIFT * scale;
+      assert.ok(winCenterYPx - winRadius * scale >= 4 - 1e-9);
+      assert.ok(winCenterYPx + winRadius * scale <= heightPx - 4 + 1e-9);
+    }
+  }
 });

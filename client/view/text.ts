@@ -1,20 +1,19 @@
 import type { GameState, Notice } from '../model/game-state.ts';
 
 export const copy = {
-  title: 'Coin Flip', eyebrow: 'A LITTLE LUCK. YOUR CALL.',
-  heading: 'Choose your side.', subtitle: 'One coin. Two possibilities.',
+  title: 'Coin Flip', heading: 'Choose your side.',
   balance: 'Balance', quote: 'Multiplier', wins: 'Wins', losses: 'Losses',
   bet: 'Your bet', side: 'Your side', heads: 'Heads', tails: 'Tails',
-  potentialWin: 'Potential win (estimate)',
-  payoutLabel: 'Payout:',
-  sound: 'Sound', soundUnavailable: 'Sound unavailable',
-  turbo: 'Turbo', theme: 'Coin style', flip: 'Flip coin', retry: 'Reconnect',
-  result: 'Result', noResult: 'Your next story starts with a flip.',
+  potentialWin: 'Est. win',
+  settings: 'Settings', sound: 'Sound',
+  payoutLabel: 'Payout:', soundUnavailable: 'Sound unavailable',
+  turbo: 'Turbo', theme: 'Theme', flip: 'Flip coin', retry: 'Reconnect',
+  result: 'Result', noResult: 'No result yet',
   offline: 'Waiting for a connection. Play is unavailable.',
   footer: 'Demo credits · No real money', loading: 'Preparing your coin',
   startupError: 'The game view could not load. Reload to try again.',
   quoting: 'Updating quote…',
-  betHint: 'Whole credits · 1–5,000',
+  betHint: '1–5,000 · whole credits',
 } as const;
 
 export const phaseCopy: Readonly<Record<GameState['phase'], string>> = {

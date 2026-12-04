@@ -2,8 +2,11 @@ import { Application, Container, Graphics, Sprite } from 'pixi.js';
 import type { Ticker } from 'pixi.js';
 import type { RoundPresentation } from '../presenter/coin-flip-view.ts';
 import { CoinMotion } from './coin-motion.ts';
+import { fitCoinScene, OUTER_RING_RADIUS, WIN_LIFT, WIN_SCALE_BOOST } from './coin-scene-layout.ts';
 import type { CoinTextures } from './coin-textures.ts';
 import type { CoinTheme } from './theme.ts';
+
+const WIN_PULSE_MS = 360;
 
 export class PixiCoinScene {
   private readonly app: Application;
@@ -22,6 +25,7 @@ export class PixiCoinScene {
   private turbo = false;
   private reducedMotion = false;
   private visible = true;
+  private winElapsedMs: number | null = null;
   private disposed = false;
 
   private constructor(app: Application, host: HTMLElement, textures: CoinTextures, theme: CoinTheme) {
@@ -42,7 +46,6 @@ export class PixiCoinScene {
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(host);
     this.setTheme(theme);
-    this.resize();
   }
 
   static async create(host: HTMLElement, textures: CoinTextures, theme: CoinTheme): Promise<PixiCoinScene> {
@@ -70,23 +73,38 @@ export class PixiCoinScene {
     const color = Number.parseInt(theme.accent.slice(1), 16);
     this.rings.clear()
       .circle(0, 0, 161).stroke({ color, width: 1, alpha: 0.22 })
-      .circle(0, 0, 188).stroke({ color, width: 1, alpha: 0.08 });
+      .circle(0, 0, OUTER_RING_RADIUS).stroke({ color, width: 1, alpha: 0.08 });
     const dots: ReadonlyArray<readonly [number, number]> = [[0, -161], [161, 0], [0, 161], [-161, 0]];
     for (const [x, y] of dots) this.rings.circle(x, y, 3).fill({ color, alpha: 0.7 });
-    this.draw();
+    this.resize();
   }
 
-  configure(turbo: boolean, reducedMotion: boolean, visible: boolean): void {
+  configure(turbo: boolean, reducedMotion: boolean, visible: boolean, settled: boolean): void {
     this.turbo = turbo;
     this.reducedMotion = reducedMotion;
     this.visible = visible;
-    if (visible && this.motion.running) this.app.start();
+    if (!settled || turbo || reducedMotion || !visible) this.clearWinPulse();
+    if (visible && (this.motion.running || this.winElapsedMs !== null)) this.app.start();
     else this.app.stop();
     if (visible && !this.motion.running) this.draw();
   }
 
+  celebrateWin(): void {
+    if (this.disposed || this.turbo || this.reducedMotion || !this.visible || this.motion.running) return;
+    this.winElapsedMs = 0;
+    this.host.setAttribute('data-win-celebration', '');
+    this.app.start();
+  }
+
+  private clearWinPulse(): void {
+    if (this.winElapsedMs === null) return;
+    this.winElapsedMs = null;
+    this.host.removeAttribute('data-win-celebration');
+  }
+
   present(command: RoundPresentation): void {
     if (this.disposed) throw new Error('The coin scene has been disposed.');
+    this.clearWinPulse();
     this.command = command;
     this.motion.begin(command.result);
     if (this.visible) this.app.start();
@@ -96,6 +114,7 @@ export class PixiCoinScene {
     if (this.disposed) return;
     this.command = null;
     this.motion.cancel();
+    this.clearWinPulse();
     this.app.stop();
     this.draw();
   }
@@ -112,8 +131,12 @@ export class PixiCoinScene {
   }
 
   private readonly tick = (ticker: Ticker): void => {
+    if (this.disposed) return;
     const command = this.command;
-    if (command === null || this.disposed) return;
+    if (command === null) {
+      this.tickWinPulse(ticker.deltaMS);
+      return;
+    }
     try {
       this.motion.advance(
         ticker.deltaMS, this.turbo ? this.theme.turboDurationMs : this.theme.durationMs,
@@ -134,13 +157,24 @@ export class PixiCoinScene {
     }
   };
 
+  private tickWinPulse(deltaMs: number): void {
+    if (this.winElapsedMs === null) return;
+    this.winElapsedMs += deltaMs;
+    if (this.winElapsedMs >= WIN_PULSE_MS) {
+      this.clearWinPulse();
+      this.app.stop();
+    }
+    this.draw();
+  }
+
   private resize(): void {
     if (this.disposed) return;
     const width = Math.max(1, this.host.clientWidth);
     const height = Math.max(1, this.host.clientHeight);
     this.app.renderer.resize(width, height);
-    this.group.position.set(width / 2, height / 2 - 8);
-    this.group.scale.set(Math.min(width / 480, height / 380));
+    const { centerYPx, scale } = fitCoinScene(width, height, this.theme.coinDiameter);
+    this.group.position.set(width / 2, centerYPx);
+    this.group.scale.set(scale);
     this.draw();
   }
 
@@ -149,11 +183,13 @@ export class PixiCoinScene {
     const pose = this.motion.pose();
     const texture = this.textures.get(this.theme, pose.side);
     this.coin.texture = texture;
+    const pulse = this.winElapsedMs === null ? 0 : Math.sin(Math.PI * this.winElapsedMs / WIN_PULSE_MS);
+    const scale = 1 + WIN_SCALE_BOOST * pulse;
     this.coin.scale.set(
-      (this.theme.coinDiameter / texture.width) * pose.scaleX,
-      this.theme.coinDiameter / texture.height,
+      (this.theme.coinDiameter / texture.width) * pose.scaleX * scale,
+      this.theme.coinDiameter / texture.height * scale,
     );
-    this.coin.y = -pose.lift;
+    this.coin.y = -pose.lift - WIN_LIFT * pulse;
     this.shadow.scale.x = 1 - pose.lift / 180;
     if (this.visible && !this.app.ticker.started) this.app.render();
   }

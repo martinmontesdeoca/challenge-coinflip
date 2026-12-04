@@ -3,7 +3,7 @@ import type {
 } from '../presenter/coin-flip-view.ts';
 import { GameAudio } from './game-audio.ts';
 import { WebAudioOutput } from './web-audio-output.ts';
-import { CoinTextures, textureIds } from './coin-textures.ts';
+import { CoinTextures, coinFaceUrl, textureIds } from './coin-textures.ts';
 import { DomControls, requiredElement } from './dom-controls.ts';
 import { PixiCoinScene } from './pixi-coin-scene.ts';
 import { parseTheme } from './theme.ts';
@@ -68,7 +68,7 @@ export class PixiCoinFlipView implements CoinFlipView {
       scene = await PixiCoinScene.create(requiredElement(root, '#scene', HTMLElement), textures, first);
       signal.throwIfAborted();
       const view = new PixiCoinFlipView(root, textures, scene, themes);
-      root.style.setProperty('--accent', first.accent);
+      view.applyTheme(first);
       onProgress(1);
       return view;
     } catch (error: unknown) {
@@ -80,10 +80,15 @@ export class PixiCoinFlipView implements CoinFlipView {
 
   render(model: CoinFlipViewModel): void {
     if (this.disposed) return;
+    const previousRoundId = this.model?.settledRoundId;
     this.model = model;
     this.controls.render(model, !model.turbo && !this.motionPreference.matches && !document.hidden);
     if (['disconnected', 'connecting', 'recovering', 'error'].includes(model.phase)) this.audio.stop();
     this.configureMotion();
+    if (model.settledRoundId !== null && model.settledRoundId !== previousRoundId &&
+        model.payoutMinor !== null && model.payoutMinor > 0) {
+      this.scene.celebrateWin();
+    }
   }
 
   subscribe(listener: (intent: ViewIntent) => void): () => void {
@@ -125,12 +130,20 @@ export class PixiCoinFlipView implements CoinFlipView {
     const theme = this.themes.find(candidate => candidate.id === id);
     if (theme === undefined) throw new Error('Unknown coin theme.');
     this.scene.setTheme(theme);
+    this.applyTheme(theme);
+  }
+
+  private applyTheme(theme: CoinTheme): void {
     this.audio.setProfile(theme.soundProfile);
+    this.controls.setCoinFaces(coinFaceUrl(theme, 'heads'), coinFaceUrl(theme, 'tails'));
     this.root.style.setProperty('--accent', theme.accent);
   }
 
   private configureMotion(): void {
-    this.scene.configure(this.model?.turbo ?? false, this.motionPreference.matches, !document.hidden);
+    this.scene.configure(
+      this.model?.turbo ?? false, this.motionPreference.matches, !document.hidden,
+      this.model?.phase === 'settled',
+    );
     this.audio.setVisible(!document.hidden);
     if (document.hidden || this.motionPreference.matches) this.controls.finishSettlement();
   }

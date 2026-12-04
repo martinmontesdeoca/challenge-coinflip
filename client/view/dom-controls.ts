@@ -71,6 +71,20 @@ export class DomControls {
       option.textContent = theme.label;
       this.theme.append(option);
     }
+    const settings = requiredElement(root, '#settings', HTMLDetailsElement);
+    const settingsToggle = requiredElement(settings, 'summary', HTMLElement);
+    const eventOptions = { signal: this.events.signal };
+    root.ownerDocument.addEventListener('click', event => {
+      if (settings.open && event.target instanceof Node && !settings.contains(event.target)) {
+        settings.open = false;
+      }
+    }, eventOptions);
+    root.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && settings.open && !event.defaultPrevented) {
+        settings.open = false;
+        settingsToggle.focus();
+      }
+    }, eventOptions);
     root.addEventListener('click', event => this.click(event), { signal: this.events.signal });
     root.addEventListener('change', event => this.change(event), { signal: this.events.signal });
     root.addEventListener('input', event => {
@@ -125,7 +139,12 @@ export class DomControls {
     this.setText('#notice', model.notice !== null ? noticeCopy[model.notice]
       : model.phase === 'disconnected' ? copy.offline
         : (model.phase === 'ready' || model.phase === 'settled') && model.quotedMultiplier === null
-          ? copy.quoting : phaseCopy[model.phase]);
+          ? copy.quoting : '');
+  }
+
+  setCoinFaces(heads: string, tails: string): void {
+    requiredElement(this.root, '[data-pick="heads"] .side-coin', HTMLImageElement).src = heads;
+    requiredElement(this.root, '[data-pick="tails"] .side-coin', HTMLImageElement).src = tails;
   }
 
   setAudioState(state: AudioState): void {

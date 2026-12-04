@@ -3,8 +3,9 @@
 Tool used: Codex. Date: 2026-12-04.
 
 Selected interactions about the coin-flip demo's design, implementation and
-validation. Requests are summarized. Model–View–Presenter and its concrete
-PixiJS View now connect to the supplied mock; there is no offline round simulation.
+validation. Requests are summarized. The entries follow the connected
+Model–View–Presenter demo through the layout, animation, theme and settings
+changes. [BASELINE.md](BASELINE.md) records the verification by checkpoint.
 
 ## 1. Server authority and recovery of uncertain rounds
 
@@ -195,32 +196,14 @@ Open-round reload also restored 25/Tails after the correction. Broader browser
 counts are not used as isolated economic evidence. This is local integration
 evidence, not real-phone, audio or constrained-network performance validation.
 
-## 8. Complete guided reasoning without inventing scope cuts or measurements
+## 8. Plan reuse around a second game
 
-**Request summary:** Complete the decision-log questions and document known gaps;
-then keep PERFORMANCE.md and measurement work for the final step.
-
-**AI contribution:** Expanded the rationale for mobile rendering, a possible
-multi-game/team evolution, the production trust boundary/DevTools model, actual
-animation timing, reuse boundaries, two real implementation corrections, test
-limits and the least validated startup choice. Created KNOWN_GAPS to distinguish
-existing design boundaries from unfinished expected behavior and delivery checks.
-
-**Disposition:** Implemented as documentation only. Future architecture/security
-changes and measurement methods are labeled as proposals; timing rationale is
-retrospective, not evidence of a comparison trial. No missing game feature is
-presented as a candidate-approved omission. The AI's initial DOM/CSS recommendation
-and the candidate's PixiJS rationale remain unchanged.
-
-**Why:** Guided answers must be traceable to the code and observed checks. A test
-count or emitted main-JS size cannot establish phone performance, an authenticated
-financial system or completion of the challenge.
-
-**Validation:** Compared the decision entries with the brief and current source/
-checkpoint records; checked document links, consistency and diff formatting.
-The 16/10 passing tests remain evidence from the integration checkpoint, not new
-runs. No application code, browser session or runtime service was changed. No
-PERFORMANCE file or new measurements were created in this step.
+The candidate asked what would change for twenty games over two years with a
+five-person team. The AI compared duplicating each game, building a shared
+engine up front, and extracting common pieces after a second game reveals
+overlap. The decision log keeps the third approach. Lifecycle, cancellation
+and resource ownership are likely reuse points. The coin-flip protocol and
+rules stay game-specific. This is a proposed evolution of the demo.
 
 ## 9. Verify mock rejection and add live quoted potential win
 
@@ -262,10 +245,9 @@ errors were observed. Available viewport was494x893, not a physical phone or a n
 
 ## 10. Add cosmetic audio and prepare measurements on the connected phone
 
-**Request summary:** Commit the reviewed live estimate, then add audio and test the
-connected mobile for the performance record. The candidate requested another
-connection attempt before recording a limitation and then confirmed the game works
-on the phone, asking how to collect performance metrics.
+**Request summary:** Add audio and verify the connected mobile for the
+performance record. The candidate confirmed the game worked on the phone
+and asked how to measure its startup.
 
 **AI contribution:** Added native gesture-activated Web Audio with flip/land/win
 cues, a semantic Sound toggle and classic/soft theme profiles. GameAudio owns
@@ -434,3 +416,69 @@ the payout. Loss, Turbo and reduced motion show the final values immediately.
 950.00 → 997.50 in the same 15 sampled steps. The loss and Turbo cases displayed
 both final values immediately. Four rounds each settled once with the mock.
 46 tests, four TypeScript configurations and the production build passed.
+
+## 17. Keep the result row fixed and put the game artwork on the side picker
+
+**Candidate correction:** The Applied and Payout line disappeared during Flip
+and the controls underneath moved. The candidate asked to select the coin
+faces directly and add a small win animation to the displayed coin.
+
+**Change kept:** Reserve a stable row with placeholders through the round.
+Reuse the selected theme faces for side selection, preserving keyboard and
+selection semantics. The candidate asked to frame and enlarge the faces;
+there is now a shared panel with 42 px coins on narrow screens and 52 px on desktop. A brief pulse on the confirmed winning coin uses its
+existing scene ticker and is omitted in Turbo and reduced-motion modes.
+
+**Evidence:** Reproduced a 33 CSS pixel shift in portrait before the change
+and zero movement in the measured controls afterward, including between
+consecutive rounds. Verified portrait, landscape and desktop layouts, Solar
+and Jade images, keyboard selection, and pulse behavior for a normal win,
+loss and Turbo win. All 46 tests, four type checks and the build passed.
+
+## 18. Give the coin and the game controls separate space
+
+**Candidate feedback:** The candidate found the screen crowded and the controls
+hard to distinguish.
+
+**Change kept:** Place the coin and the last round's result in one panel.
+Group the balance, side picker, stake, live estimate and Flip action in a
+second panel, with spacing and borders that distinguish each group. Stack the
+panels on narrow screens. The top status continues to show the round phase;
+the notice area carries contextual messages.
+
+**Verification:** Played one complete round per viewport at 390 x 844,
+844 x 390 and 1280 x 900 in a desktop browser against the supplied mock.
+Keyboard side selection worked and the measured Applied, Payout, controls
+and Flip bounds stayed fixed through settlement. All 46 tests, four
+TypeScript configurations and the production build passed.
+
+## 19. Keep the full coin visible at the top of the toss
+
+The candidate noticed that the top of the coin was clipped as it rose. The
+scene now fits the full toss and win pulse within the existing canvas and
+uses the same fit throughout the round. The portrait browser check captured
+the whole coin near the apex. A regression test covers compact scene sizes
+and the largest supported theme coin. The result row and Flip stayed fixed
+in the portrait and desktop rounds.
+
+## 20. Demonstrate theme switching with distinct Jade artwork
+
+The candidate asked for distinct Jade faces to show that the View can use
+different designs without a code change. Jade Heads now shows mountains and
+Tails shows a lotus. The artwork change replaces the two existing SVG files
+through the existing theme IDs. Switching between Solar and Jade updated the
+main coin and both side choices while retaining the displayed round result.
+
+## 21. Put Sound and Theme in the Settings menu
+
+The candidate asked to group Sound and Theme in a menu and asked whether
+the demo needed a language selector. Both controls now live under Settings
+in the header. Turbo remains beside the Flip action for quick access during
+a round. The challenge asks the candidate to justify the programming
+language and has no interface localization requirement. The demo uses
+English.
+
+Verified keyboard opening, focus and Escape in Chromium at 390 x 844.
+Turned Sound off, switched to Jade and completed a Turbo round with the
+mock. The menu also opened by click on desktop, where Sound toggled in
+both directions.

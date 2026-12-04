@@ -1,1 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6f1d3"/><stop offset=".5" stop-color="#80d4bc"/><stop offset="1" stop-color="#307d6b"/></linearGradient><radialGradient id="face" cx=".35" cy=".25" r=".9"><stop stop-color="#b6f1d3"/><stop offset="1" stop-color="#80d4bc"/></radialGradient></defs><circle cx="128" cy="131" r="119" fill="#307d6b"/><circle cx="128" cy="126" r="118" fill="url(#rim)" stroke="#b6f1d3" stroke-width="1.5"/><circle cx="128" cy="126" r="104" fill="url(#face)" stroke="#307d6b" stroke-width="2"/><circle cx="128" cy="126" r="95" fill="none" stroke="#307d6b" stroke-opacity=".6" stroke-width="1.5" stroke-dasharray="2 5"/><path d="M147 82a48 48 0 1 0 27 78 49 49 0 0 1-27-78Z" fill="none" stroke="#255c52" stroke-width="5" stroke-linejoin="round"/><path d="m165 91 4 9 10 1-8 7 2 10-8-5-9 5 2-10-7-7 10-1Z" fill="#255c52"/><path d="M110 193h36M110 59h36" stroke="#255c52" stroke-width="2" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fcf1bc"/>
+      <stop offset=".48" stop-color="#9ac9a4"/>
+      <stop offset="1" stop-color="#467e69"/>
+    </linearGradient>
+    <radialGradient id="stone" cx=".36" cy=".27" r=".83">
+      <stop stop-color="#387b63"/>
+      <stop offset="1" stop-color="#143b34"/>
+    </radialGradient>
+  </defs>
+  <circle cx="128" cy="131" r="119" fill="#214c40"/>
+  <circle cx="128" cy="126" r="118" fill="url(#rim)" stroke="#d2e5b7" stroke-width="1.5"/>
+  <circle cx="128" cy="126" r="105" fill="#315f51" stroke="#17453b" stroke-width="2"/>
+  <circle cx="128" cy="126" r="96" fill="url(#stone)" stroke="#a4cda7" stroke-width="1.5"/>
+  <circle cx="128" cy="126" r="86" fill="none" stroke="#96c5a1" stroke-width="1.5" opacity=".45"/>
+  <path d="m128 39 5 5-5 5-5-5zm0 164 5 5-5 5-5-5zM46 121l5 5-5 5-5-5zm164 0 5 5-5 5-5-5z" fill="#d9e9b6"/>
+  <g stroke="#174335" stroke-width="3" stroke-linejoin="round">
+    <path d="M128 156C94 136 86 115 91 91c26 8 39 27 37 65Zm0 0c34-20 42-41 37-65-26 8-39 27-37 65Z" fill="#a4cba4"/>
+    <path d="M128 158c-27-27-27-59 0-83 27 24 27 56 0 83Z" fill="#f3edc1"/>
+    <path d="M128 156c-33 9-56-6-66-30 29-3 52 5 66 30Zm0 0c33 9 56-6 66-30-29-3-52 5-66 30Z" fill="#d2e6b1"/>
+  </g>
+  <path d="M128 103c-5 14-5 28 0 44 5-16 5-30 0-44Z" fill="#a9cfa4"/>
+  <path d="M76 175c27 9 77 9 104 0m-76 14c14 4 34 4 48 0" fill="none" stroke="#a7ceaa" stroke-width="4" stroke-linecap="round"/>
+</svg>
