@@ -34,7 +34,8 @@ flowchart LR
   owns timeouts, connection generations and client ping/pong.
 - **Composition:** The browser starts the connection before fetching PixiJS.
   The Presenter attaches to the current Model snapshot when the View is
-  ready. Vite proxies the local WebSocket at `/games/coinflip` to the mock.
+  ready. Vite proxies `/games/coinflip` locally. Netlify Server runs the same
+  mock on that path over WSS. One instance holds demo sessions in memory.
 
 ## Round recovery and settlement
 

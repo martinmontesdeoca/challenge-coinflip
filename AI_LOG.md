@@ -509,3 +509,16 @@ Validated control feedback, mute, theme switching, a normal win, a loss
 and a Turbo win in local Chrome against the supplied mock. The suite passed
 100 tests, four type checks and the build. The browser check observed audio
 events. Listening on a physical phone remains open.
+
+## 24. Publish the playable demo with the supplied mock
+
+The candidate asked to reuse the Netlify CLI workflow from the earlier
+PixiJS demo. Kept the same-origin WebSocket route and added a small
+Netlify Server entry that starts the challenge mock with its bundled
+fixture. Updated `ws` to the patched 8.x release before exposing it.
+The single-instance deployment keeps session state in memory.
+
+Verified the draft before publishing the build with expanded audio to
+production. The production URL passed the WSS sequence from quote to
+open-round recovery and settlement. Chrome completed a hosted round with
+demo credits. The release passed 100 tests, four type checks and the build.

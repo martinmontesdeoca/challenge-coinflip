@@ -380,7 +380,11 @@ These are proposed changes, not protections verified in this checkpoint.
 **Why / tradeoff:** A validator can reject malformed data but cannot prove who
 sent a command. Production security needs backend and deployment changes as well
 as client handling, and goes beyond replacing the renderer or adding TLS alone.
-The starter's existing ws advisory remains recorded in BASELINE/KNOWN_GAPS.
+The fork updated `ws` to 8.23.0 before deploying the mock. The Netlify deployment
+uses one server instance and routes only `/games/coinflip` to it. This
+keeps same-origin WSS and the existing demo protocol. Session state is
+in memory and can reset on a server restart. BASELINE records the dependency
+check and the hosted round recovery test.
 
 **Revisit:** Agree an authenticated protocol and threat model with backend owners;
 review session replacement, replay, concurrent commands and expired credentials

@@ -6,6 +6,8 @@ The submission source is on
 [`codex/coinflip-client`](https://github.com/martinmontesdeoca/challenge-coinflip/tree/codex/coinflip-client).
 The repository's default branch, `main`, carries the supplied starter.
 
+[Play Coin Flip on Netlify](https://coinflip-challenge-montesdeoca.netlify.app/) with demo credits.
+
 The TypeScript client uses Model–View–Presenter, PixiJS 8.23.0 and an injected
 MockGamePort. Quotes, results, applied multipliers, payouts and balances come
 from the supplied server. The View contains no socket or game-outcome logic.
@@ -75,9 +77,20 @@ a regression for the toss and win pulse in a compact canvas. Chromium viewport
 checks exercise the connected PixiJS View and the Settings controls.
 [BASELINE.md](BASELINE.md) records which build and viewport each check used.
 
-The build is in dist/client. After building, `pnpm run preview:client` serves it
-at http://127.0.0.1:4173/ with the same local proxy. Static deployment needs its
-own same-origin WebSocket route; no public deployment is included.
+The build is in `dist/client`. After building, `pnpm run preview:client` serves
+it at http://127.0.0.1:4173/ with the same local proxy.
+
+### Netlify deployment
+
+The repository's `netlify.toml` builds the Vite client with Node 24 and publishes
+`dist/client`. Netlify Server starts the supplied mock on `/games/coinflip`
+using the bundled fixture and serves it over WSS on the same origin. The
+deployment uses one instance for this in-memory demo. Sessions can reset
+when the instance restarts.
+
+Use Netlify CLI 27.17 or later from this repository and select the separate
+Coin Flip project. Use `netlify deploy --site <coin-flip-site-id>` for a draft.
+Use `--prod` when promoting a verified build. [Netlify Server setup](https://docs.netlify.com/build/server/get-started/).
 
 Project-local pnpm-workspace.yaml selects the hoisted dependency layout for
 Windows. Vite 8.4.1 serves/builds; independent tsc configurations check client,

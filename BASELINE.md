@@ -530,6 +530,20 @@ mock with fault injection disabled.
   browser favicon request added 157 B. [PERFORMANCE.md](PERFORMANCE.md)
   contains the six rows and build references.
 
+## Netlify draft
+
+- Updated the fork from `ws` 8.22.1 to 8.23.0. The pnpm dependency audit
+  reported zero advisories. All 97 tests passed (47 client and 50 supplied
+  mock tests), plus four TypeScript configurations and the Vite build.
+- Netlify Dev and the public draft both served the built HTML, entry script
+  and stylesheet. WebSocket checks used demo credits to quote, place a
+  round, reconnect with the open round, acknowledge and verify settlement.
+- In external Chrome the hosted game enabled Flip and completed a round.
+  The server returned zero payout and a new balance of 990.00 after a
+  10-credit loss. Audio audibility and physical-phone loading were separate
+  checks and were not measured on this deploy.
+- [Public Netlify draft](https://6b134c3d3abed9f895b99ebf--coinflip-challenge-montesdeoca.netlify.app/).
+
 ## Expanded audio with both themes — 2026-12-04
 
 - A local production build in desktop Chrome with the supplied mock verified
@@ -541,3 +555,14 @@ mock with fault injection disabled.
 - The full suite passed 100 tests, four TypeScript checks and the Vite build.
   Chrome automation verified playback events. Physical-phone audibility and
   the device mix remain open.
+
+## Public Netlify production build — 2026-12-04
+
+- Production served the HTML, entry, CSS and updated PixiJS View chunk.
+  The View file matched the local build byte for byte.
+- WSS passed quote, server result, reconnect with an open round,
+  acknowledgment and confirmed balance. In external Chrome, a 10-credit
+  win displayed 19.50 payout and 1,009.50 balance, then re-enabled Flip.
+- The release passed 100 tests, four type checks and the Vite build.
+  pnpm audit reported zero advisories for the release lockfile.
+- [Play Coin Flip on Netlify](https://coinflip-challenge-montesdeoca.netlify.app/).

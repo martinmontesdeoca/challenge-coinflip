@@ -388,8 +388,9 @@ CPU/GPU cost separation, peak win effects,
 long-session memory/thermal stability, theme-switch cost and background/resume
 remain unmeasured. The single PC callback sample does not establish actual GPU
 frame throughput, mobile animation performance or sound audibility. There is
-no second-phone or Safari/iOS result. A real public-host first load also
-needs separate measurement. These remain verification work, not approved omissions.
+no second-phone or Safari/iOS result. The production Netlify URL passed
+functional browser and WSS checks. Public-host loading still needs a
+separate timing run.
 
 ## Reproduce
 

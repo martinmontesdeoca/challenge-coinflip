@@ -1,0 +1,12 @@
+[build]
+  command = "pnpm run build:client"
+  publish = "dist/client"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[server]
+  path = "/games/coinflip"
+
+[server.scale]
+  max = 1

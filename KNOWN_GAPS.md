@@ -31,9 +31,10 @@ The following sections record open verification and delivery work.
   normal-round browser callback sample. Mobile
   frame times, CPU/GPU cost, memory, thermal stability and public-host loading
   remain unmeasured.
-- **Public URL or real-phone recording:** The remaining delivery item is a public
-  playable link or a short recording from a real phone. A hosted build needs
-  a reachable WebSocket mock. The current preview reaches the local mock.
+- **Hosted demo:** The [production site](https://coinflip-challenge-montesdeoca.netlify.app/) serves
+  the Vite client and mock on the same origin. A browser round and WebSocket
+  open-round recovery passed. Public-host loading measurements and audible
+  playback on the physical phone remain open.
 - **Physical devices:** The connected Moto G(60)s (Android 12, Chrome 158.0.8127.94)
   loads the audio build through USB; the candidate reports the game works on it.
   That device was measured on the serial, prior parallel, light-entry and
@@ -70,9 +71,10 @@ a resumed same-session snapshot, it can reconcile that known settlement; an unkn
 settled outcome cannot be reconstructed from a null openRound or a balance alone.
 The supplied protocol does not provide a durable arbitrary-round lookup guarantee.
 
-The starter lockfile resolves `ws` to 8.22.1. The maintainer lists 8.23.0
-as the patched 8.x release. Review and patch the dependency before exposing
-the mock publicly. [Maintainer advisory](https://github.com/websockets/ws/security/advisories/GHSA-37g9-w4hg-h9qr).
+The fork pins `ws` 8.23.0, the patched 8.x release. The dependency audit
+reported zero advisories for this lockfile. The hosted mock still uses
+in-memory sessions and demo identifiers. A server restart can reset the
+session. [Maintainer advisory](https://github.com/websockets/ws/security/advisories/GHSA-37g9-w4hg-h9qr).
 
 ## Closed in the live potential-win step
 
