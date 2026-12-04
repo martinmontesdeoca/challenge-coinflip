@@ -482,3 +482,16 @@ Verified keyboard opening, focus and Escape in Chromium at 390 x 844.
 Turned Sound off, switched to Jade and completed a Turbo round with the
 mock. The menu also opened by click on desktop, where Sound toggled in
 both directions.
+
+## 22. Remeasure phone startup after the presentation updates
+
+The candidate asked to measure the current build on the connected phone
+using the same network profile and three reloads per mock fault setting.
+Recorded the existing first-eligibility measure and the full initial HTTP
+transfer so the presentation changes had current device evidence.
+
+All six reloads reached first eligible Flip in 1.93–2.06 s, below the 3 s
+target. The app transferred 166,132 B per reload. The browser also requested
+a favicon, bringing the HTTP total to 166,289 B. The fixture recorded no
+injected delay on the startup replies in these samples. The report retains
+the older traces and describes the different collection methods.

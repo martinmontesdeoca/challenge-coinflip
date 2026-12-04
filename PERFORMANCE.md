@@ -1,7 +1,71 @@
 # Performance — physical-phone loading
 
-Measured on 2026-12-04. Each loading series identifies its build. Phone
-loading figures describe the earlier light-entry build.
+Measured on 2026-12-04. Each loading series identifies its build. With
+count-up, the updated layout, Jade artwork and Settings, the current build
+reached its first eligible Flip in **1.93–2.06 s** across six cache-disabled
+reloads on the physical Moto G(60)s. The 12 startup resources transferred
+**166,132 B** per reload. The browser's favicon request added 157 B.
+
+## Current presentation build on the Moto G(60)s
+
+The production build used entry `index-BKRYbVun.js` and View chunk
+`pixi-coin-flip-view-6twYsiYi.js`. Chrome 158.0.8127.94 on Android 12 reported a
+387 × 785 CSS pixel viewport during the measurements. Both local previews
+served identical app assets through USB, with separate supplied mock instances
+using the same fixture and seed. A warm-up navigation preceded each series.
+
+Chrome DevTools Protocol applied 1,600 kbit/s down, 750 kbit/s up and 150 ms
+latency to each test page. HTTP cache was disabled and CPU rate was 1×. No
+device emulation, screencast, screenshot capture, memory sampling or Performance
+trace ran during the timed reloads. The run read the existing User Timing marks
+and the HTTP network events directly from the device. Before accepting each
+sample, it verified an Android page visible on the phone and an enabled Flip.
+[Chrome throttling profiles](https://developer.chrome.com/docs/devtools/settings/throttling/)
+and [CDP Network reference](https://github.com/ChromeDevTools/devtools-protocol/blob/master/pdl/domains/Network.pdl).
+
+All times below are milliseconds from navigation.
+
+| Mock faults | Reload | DOMContentLoaded | Load event | Connect starts | Socket open | Session ready | Quote ready | View ready | First eligible Flip |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Off | 1 | 444.3 | 452.6 | 440.6 | 604.8 | 644.3 | 665.6 | 1,928.1 | 1,930.8 |
+| Off | 2 | 448.9 | 453.2 | 446.9 | 606.0 | 629.5 | 659.0 | 2,059.3 | 2,063.6 |
+| Off | 3 | 471.7 | 478.5 | 470.3 | 631.2 | 662.3 | 692.0 | 1,976.4 | 1,977.6 |
+| On | 1 | 500.0 | 505.3 | 497.7 | 663.9 | 694.3 | 731.7 | 1,993.5 | 1,994.7 |
+| On | 2 | 470.3 | 477.5 | 469.1 | 628.6 | 667.4 | 689.6 | 1,966.5 | 1,967.8 |
+| On | 3 | 461.7 | 466.0 | 460.4 | 630.6 | 661.8 | 691.0 | 1,975.4 | 1,976.7 |
+
+| Metric | Faults off | Faults on |
+| --- | ---: | ---: |
+| Median first eligible Flip | 1.98 s | 1.98 s |
+| Slowest first eligible Flip | 2.06 s | 1.99 s |
+| Reloads below 3 s | 3 of 3 | 3 of 3 |
+| Injected delays on welcome or first quote | 0 | 0 |
+
+The mock logs confirmed the configuration and the absence of injected delays
+in those startup replies. In every timed reload, the quote was ready before
+the View, and Flip became eligible 1.2–4.3 ms after View readiness. Earlier
+light-entry captures include a timed 2,000 ms injected quote delay. This
+series used direct CDP collection, and the earlier series recorded Performance
+traces. The timing difference between series cannot be attributed to the UI
+changes alone.
+
+### Current first-load size
+
+| Metric | Per reload |
+| --- | ---: |
+| Successful HTTP responses for startup | 12 (HTML, CSS and 10 JS files) |
+| App transfer from CDP network events | **166,132 B** |
+| Decoded bodies for those assets | 544,952 B |
+| Browser favicon request (HTTP 404) | 157 B |
+| Total HTTP transfer including favicon | **166,289 B** |
+
+All 12 startup responses were HTTP 200 and transferred over the network on
+every accepted reload. The transfer covers the main entry, the View and the
+renderer chunks. WebSocket traffic and inlined data URLs are outside the HTTP
+total. Compared with the earlier light-entry app transfer of 164,138 B, the
+current startup resources added 1,994 B (1.21%). The measured build retained
+the light entry and startup instrumentation. The recheck required no
+application code change.
 
 ## Serial startup baseline — build and conditions
 

@@ -521,7 +521,9 @@ HTTP transfer in the last two reloads. All six light-entry reloads were below
 three seconds and transferred 164,138 B each. At 1280 × 900 on desktop, two
 full HTTP loads on the local mock took 488.5 and 211.3 ms to first eligible Flip,
 and a normal round settled once after keyboard activation. Desktop and phone
-used different network and measurement conditions. [PERFORMANCE.md](PERFORMANCE.md)
+used different network and measurement conditions. With the current View,
+six physical-phone reloads reached first eligible Flip in 1.93–2.06 s and
+transferred 166,132 B in app resources each. [PERFORMANCE.md](PERFORMANCE.md)
 records the samples and their limits.
 
 **Not established / why:** General low-end Android/iOS behavior, gameplay frame
@@ -584,6 +586,13 @@ First play was below 3 s on all three fault-off and all three fault-on reloads.
 One timed reload overlapped a confirmed 2,000 ms quote delay with View setup.
 These captures establish the earlier connection and describe the tested
 sequences. They leave consecutive reply delays and wider device coverage open.
+
+**Current build check:** Retained the light entry for the revised View. Six
+cache-disabled reloads met the target at 1.93–2.06 s on the same phone and
+network profile. The first HTTP transfer for app resources was 166,132 B.
+The mock logged zero delays in the timed startup replies. The earlier
+recorded traces and the latest direct CDP results used different collection
+methods, and the timed fault patterns differed.
 
 **Revisit:** Use larger samples and a consistent, scripted fault sequence when
 comparing end-to-end speed across builds. Compare a deferred-theme or lower-resolution variant

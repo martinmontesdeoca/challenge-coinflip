@@ -19,14 +19,15 @@ The following sections record open verification and delivery work.
 | --- | --- | --- |
 | Current round presentation and Settings | Chromium viewport checks cover synchronized count-up, stable controls, the full toss and theme switching across the presentation checkpoints. | Check the current build on the physical phone, including the toss, pulse and Settings interactions. |
 | Audio after the first tap | Flip, landing and win cues use gesture-activated Web Audio. The controller tests and browser Sound toggle checks passed. | Confirm audible cues and mute behavior on the physical phone. |
-| Startup on the physical phone | Earlier light-entry reloads include one observed delayed quote. | Repeat the phone loading check with the current presentation build. |
+| Slow replies during startup | The current build met the three-second target on all six timed reloads. The startup replies in those runs had zero injected delays. An earlier light-entry sample included one delayed quote. | Use a repeatable delay sequence on the current build to quantify startup under consecutive slow replies. See [PERFORMANCE.md](PERFORMANCE.md). |
 
 ## Delivery and validation still incomplete
 
 - **Performance coverage:** [PERFORMANCE.md](PERFORMANCE.md) now records the physical-phone
   loading results, exact network/cache conditions and initial HTTP transfer including
-  chunks (163,186 B serial, 163,356 B prior parallel and 164,138 B light entry).
-  The light-entry comparison covers three reloads per fault setting. Desktop has a full-round check and one
+  chunks (163,186 B serial, 163,356 B prior parallel, 164,138 B light entry
+  and 166,132 B for the current app resources). The current build has three
+  measured reloads per fault setting. Desktop has a full-round check and one
   normal-round browser callback sample. Mobile
   frame times, CPU/GPU cost, memory, thermal stability and public-host loading
   remain unmeasured.
@@ -35,7 +36,8 @@ The following sections record open verification and delivery work.
   a reachable WebSocket mock. The current preview reaches the local mock.
 - **Physical devices:** The connected Moto G(60)s (Android 12, Chrome 158.0.8127.94)
   loads the audio build through USB; the candidate reports the game works on it.
-  That device was measured on the serial, prior parallel and light-entry builds. See PERFORMANCE.md. Neither its functional report nor those loading samples establish
+  That device was measured on the serial, prior parallel, light-entry and
+  current presentation builds. See PERFORMANCE.md. Neither its functional report nor those loading samples establish
   gameplay FPS, memory/thermal stability or general low-end Android/iOS compatibility.
 - **Fault coverage:** Thirteen real-server client integration cases now include a
   dedicated INTERNAL rejection/recovery case and live quote estimates. They cover

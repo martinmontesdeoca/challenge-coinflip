@@ -14,8 +14,8 @@ Date: 2026-12-04. This records implementation and validation checkpoints.
 - 47 client tests passed (34 isolated and 13 real-server), along with four
   TypeScript configurations and the production build. The sections below retain
   the evidence from each checkpoint, including Chromium viewport checks for the
-  latest UI. [PERFORMANCE.md](PERFORMANCE.md) records the earlier phone startup
-  and desktop measurements.
+  latest UI. The current build passed the three-second loading target on all
+  six measured reloads on the physical Moto G(60)s. See [PERFORMANCE.md](PERFORMANCE.md).
 
 ## Source and environment
 
@@ -515,3 +515,17 @@ mock with fault injection disabled.
   on by clicking its label. This check covered the toggle state.
 - All 47 client tests, four TypeScript configurations and the production
   build passed.
+
+## Current build loading on the physical phone (2026-12-04)
+
+- Repeated three reloads per mock fault setting on the Moto G(60)s, Android 12,
+  Chrome 158.0.8127.94. Used the original 1,600 / 750 kbit/s and 150 ms profile.
+  CDP captured each navigation with cache disabled, no CPU throttling and the
+  production page visible on the phone.
+- First eligible Flip ranged from 1,930.8 to 2,063.6 ms. The load event ranged
+  from 452.6 to 505.3 ms. Every timed startup loaded the View and received a
+  quote before Flip was enabled. The mock reported zero injected delays on
+  welcome or the first quote in both series.
+- The app transferred 166,132 B across 12 HTTP 200 responses each time. The
+  browser favicon request added 157 B. [PERFORMANCE.md](PERFORMANCE.md)
+  contains the six rows and build references.

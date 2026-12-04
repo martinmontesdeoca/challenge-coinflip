@@ -83,9 +83,11 @@ Node tests and tool configuration.
 See ARCHITECTURE.md, DECISIONS.md, AI_LOG.md, BASELINE.md, KNOWN_GAPS.md and
 client/assets/README.md for boundaries, reasoning, validation and the texture contract.
 The browser starts the server connection before importing the PixiJS View.
-[PERFORMANCE.md](PERFORMANCE.md) records the earlier physical-phone loading
-series and desktop measurements. The latest UI has Chromium functional
-coverage in [BASELINE.md](BASELINE.md).
+On the Moto G(60)s, the current build reached its first eligible Flip in
+1.93–2.06 s across three reloads per mock fault setting. The app transferred
+166,132 B per reload, including the renderer chunks. The timed startup replies
+had zero injected delays. [PERFORMANCE.md](PERFORMANCE.md) records the profile,
+full HTTP total and earlier phone and desktop measurements.
 
 ## What this is
 
