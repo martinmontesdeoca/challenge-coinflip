@@ -27,9 +27,11 @@ async function boot(): Promise<void> {
   const gamePort = new MockGamePort({
     endpoint: endpoint.href, userId: identity.userId, sessionId: identity.sessionId,
     saveSession: identity.saveSession,
+    onStartupMilestone: milestone => performance.mark('coinflip:' + milestone),
   });
   const connectedClient = createCoinFlipRuntime({ gamePort });
   client = connectedClient;
+  performance.mark('coinflip:connect-start');
   void connectedClient.model.connect();
 
   // Start the connection before fetching the renderer. The Model retains its
@@ -41,9 +43,19 @@ async function boot(): Promise<void> {
     view.dispose();
     return;
   }
+  performance.mark('coinflip:view-ready');
   connectedClient.attachView(view);
   startup.hidden = true;
   root.dataset.loaded = 'true';
+
+  let firstPlayableMeasured = false;
+  const unsubscribeMetrics = connectedClient.model.subscribe(() => {
+    if (firstPlayableMeasured || !connectedClient.model.canFlip()) return;
+    firstPlayableMeasured = true;
+    performance.mark('coinflip:first-playable');
+    performance.measure('coinflip:startup', { start: 0, end: 'coinflip:first-playable' });
+  });
+  lifetime.signal.addEventListener('abort', unsubscribeMetrics, { once: true });
 }
 
 void boot().catch((error: unknown) => {

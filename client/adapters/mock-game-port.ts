@@ -7,6 +7,8 @@ import type { SocketFactory } from './socket.ts';
 import type { Push } from './mock-protocol.ts';
 import { RpcSocket } from './rpc-socket.ts';
 
+export type StartupMilestone = 'socket-open' | 'session-ready' | 'quote-ready';
+
 export interface MockPortOptions {
   readonly endpoint: string;
   readonly userId: string;
@@ -17,6 +19,7 @@ export interface MockPortOptions {
   readonly requestId?: () => string;
   readonly timeoutMs?: number;
   readonly heartbeatMs?: number;
+  readonly onStartupMilestone?: (milestone: StartupMilestone) => void;
 }
 
 export class MockGamePort implements GamePort {
@@ -26,6 +29,7 @@ export class MockGamePort implements GamePort {
   private readonly listeners = new Set<(event: GameEvent) => void>();
   private sessionId: string | null;
   private quote: Quote | null = null;
+  private readonly startupMilestones = new Set<StartupMilestone>();
   private cancelExpiry: (() => void) | null = null;
 
   constructor(options: MockPortOptions) {
@@ -56,13 +60,17 @@ export class MockGamePort implements GamePort {
     url.searchParams.set('userId', this.options.userId);
     if (this.sessionId !== null) url.searchParams.set('sessionId', this.sessionId);
     await this.rpc.open(url.href, signal);
+    signal.throwIfAborted();
+    this.recordFirst('socket-open');
     const reply = await this.rpc.request('hello', { clientVersion: 'coinflip-client/0.1' }, 'welcome', signal);
     if (reply.type !== 'welcome' || reply.userId !== this.options.userId) {
       throw new GameFailure('protocol', 'Welcome does not match the player.');
     }
+    signal.throwIfAborted();
     this.sessionId = reply.session.sessionId;
     this.options.saveSession?.(this.sessionId);
     this.rpc.startHeartbeat();
+    this.recordFirst('session-ready');
     return reply.session;
   }
 
@@ -71,6 +79,7 @@ export class MockGamePort implements GamePort {
     if (reply.type !== 'quote' || reply.quote.betMinor !== betMinor) {
       throw new GameFailure('protocol', 'Quote does not match the selection.');
     }
+    signal.throwIfAborted();
     this.clearQuote();
     this.quote = reply.quote;
     const id = reply.quote.id;
@@ -79,6 +88,7 @@ export class MockGamePort implements GamePort {
       this.clearQuote();
       this.emit({ type: 'quote-expired', quoteId: id });
     });
+    this.recordFirst('quote-ready');
     return reply.quote;
   }
 
@@ -106,6 +116,12 @@ export class MockGamePort implements GamePort {
     this.clearQuote();
     this.listeners.clear();
     this.rpc.dispose();
+  }
+
+  private recordFirst(milestone: StartupMilestone): void {
+    if (this.options.onStartupMilestone === undefined || this.startupMilestones.has(milestone)) return;
+    this.startupMilestones.add(milestone);
+    this.options.onStartupMilestone(milestone);
   }
 
   private receive(push: Push): void {
