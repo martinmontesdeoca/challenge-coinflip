@@ -1,8 +1,12 @@
+import { isSoundProfile } from './audio-cues.ts';
+import type { SoundProfile } from './audio-cues.ts';
+
 export interface CoinTheme {
   readonly version: 1;
   readonly id: string;
   readonly label: string;
   readonly accent: string;
+  readonly soundProfile: SoundProfile;
   readonly coinDiameter: number;
   readonly durationMs: number;
   readonly turboDurationMs: number;
@@ -19,7 +23,9 @@ function bounded(value: unknown, minimum: number, maximum: number): value is num
 
 // Only semantic IDs from the local texture catalog are allowed, never URLs.
 export function parseTheme(input: unknown, textureIds: ReadonlySet<string>): CoinTheme {
-  if (!record(input) || input.version !== 1 ||
+  if (!record(input)) throw new Error('Invalid or incompatible coin theme.');
+  const soundProfile = input.soundProfile === undefined ? 'classic' : input.soundProfile;
+  if (!isSoundProfile(soundProfile) || input.version !== 1 ||
       typeof input.id !== 'string' || !/^[a-z][a-z0-9-]{0,31}$/.test(input.id) ||
       typeof input.label !== 'string' || input.label.length < 1 || input.label.length > 40 ||
       typeof input.accent !== 'string' || !/^#[0-9a-f]{6}$/i.test(input.accent) ||
@@ -31,7 +37,7 @@ export function parseTheme(input: unknown, textureIds: ReadonlySet<string>): Coi
     throw new Error('Invalid or incompatible coin theme.');
   }
   return Object.freeze({
-    version: 1, id: input.id, label: input.label, accent: input.accent,
+    version: 1, id: input.id, label: input.label, accent: input.accent, soundProfile,
     coinDiameter: input.coinDiameter, durationMs: input.durationMs,
     turboDurationMs: input.turboDurationMs,
     textures: Object.freeze({ heads: input.textures.heads, tails: input.textures.tails }),

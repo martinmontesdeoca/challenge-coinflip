@@ -1,6 +1,8 @@
 import type {
   CoinFlipView, CoinFlipViewModel, RoundPresentation, ViewIntent,
 } from '../presenter/coin-flip-view.ts';
+import { GameAudio } from './game-audio.ts';
+import { WebAudioOutput } from './web-audio-output.ts';
 import { CoinTextures, textureIds } from './coin-textures.ts';
 import { DomControls, requiredElement } from './dom-controls.ts';
 import { PixiCoinScene } from './pixi-coin-scene.ts';
@@ -14,6 +16,7 @@ export class PixiCoinFlipView implements CoinFlipView {
   private readonly textures: CoinTextures;
   private readonly scene: PixiCoinScene;
   private readonly controls: DomControls;
+  private readonly audio: GameAudio;
   private readonly themes: readonly CoinTheme[];
   private readonly listeners = new Set<(intent: ViewIntent) => void>();
   private readonly events = new AbortController();
@@ -28,11 +31,25 @@ export class PixiCoinFlipView implements CoinFlipView {
     this.textures = textures;
     this.scene = scene;
     this.themes = themes;
-    this.controls = new DomControls(root, themes, intent => this.emit(intent), id => this.changeTheme(id));
-    scene.setCallbacks(
-      command => this.emit({ type: 'presentation-finished', roundId: command.roundId, presentationId: command.presentationId }),
-      command => this.emit({ type: 'presentation-failed', roundId: command.roundId, presentationId: command.presentationId }),
+    this.controls = new DomControls(
+      root, themes, intent => this.emit(intent), id => this.changeTheme(id),
+      enabled => this.audio.setEnabled(enabled),
     );
+    this.audio = new GameAudio(
+      new WebAudioOutput(themes[0]?.soundProfile ?? 'classic'),
+      state => this.controls.setAudioState(state),
+      (error: unknown) => console.warn('Audio unavailable; gameplay can continue.', error),
+    );
+    scene.setCallbacks(command => this.finishPresentation(command), command => {
+      this.audio.stop();
+      this.emit({ type: 'presentation-failed', roundId: command.roundId, presentationId: command.presentationId });
+    });
+    root.addEventListener('pointerup', event => {
+      if (event.isTrusted) this.audio.unlock();
+    }, { signal: this.events.signal, passive: true });
+    root.addEventListener('keydown', event => {
+      if (event.isTrusted && (event.key === 'Enter' || event.key === ' ')) this.audio.unlock();
+    }, { signal: this.events.signal });
     document.addEventListener('visibilitychange', () => this.configureMotion(), { signal: this.events.signal });
     this.motionPreference.addEventListener('change', () => this.configureMotion(), { signal: this.events.signal });
     this.configureMotion();
@@ -65,6 +82,7 @@ export class PixiCoinFlipView implements CoinFlipView {
     if (this.disposed) return;
     this.model = model;
     this.controls.render(model);
+    if (['disconnected', 'connecting', 'recovering', 'error'].includes(model.phase)) this.audio.stop();
     this.configureMotion();
   }
 
@@ -74,13 +92,26 @@ export class PixiCoinFlipView implements CoinFlipView {
     return () => { this.listeners.delete(listener); };
   }
 
-  present(command: RoundPresentation): void { this.scene.present(command); }
-  cancelPresentation(): void { this.scene.cancel(); }
+  present(command: RoundPresentation): void {
+    this.audio.beginPresentation(command.roundId + ':' + command.presentationId);
+    this.scene.present(command);
+  }
+
+  cancelPresentation(): void {
+    this.scene.cancel();
+    this.audio.cancelPresentation();
+  }
+
+  private finishPresentation(command: RoundPresentation): void {
+    if (!this.audio.finishPresentation(command.roundId + ':' + command.presentationId, command.payoutMinor > 0)) return;
+    this.emit({ type: 'presentation-finished', roundId: command.roundId, presentationId: command.presentationId });
+  }
 
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
     this.events.abort();
+    this.audio.dispose();
     this.controls.dispose();
     this.scene.dispose();
     this.listeners.clear();
@@ -94,11 +125,13 @@ export class PixiCoinFlipView implements CoinFlipView {
     const theme = this.themes.find(candidate => candidate.id === id);
     if (theme === undefined) throw new Error('Unknown coin theme.');
     this.scene.setTheme(theme);
+    this.audio.setProfile(theme.soundProfile);
     this.root.style.setProperty('--accent', theme.accent);
   }
 
   private configureMotion(): void {
     this.scene.configure(this.model?.turbo ?? false, this.motionPreference.matches, !document.hidden);
+    this.audio.setVisible(!document.hidden);
   }
 
   private emit(intent: ViewIntent): void {

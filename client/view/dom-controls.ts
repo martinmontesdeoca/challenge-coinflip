@@ -1,6 +1,7 @@
 import type { CoinFlipViewModel, ViewIntent } from '../presenter/coin-flip-view.ts';
 import { copy, isCopyKey, noticeCopy, phaseCopy } from './text.ts';
 import type { CoinTheme } from './theme.ts';
+import type { AudioState } from './game-audio.ts';
 
 export function requiredElement<T extends Element>(
   root: ParentNode, selector: string, type: { new(): T },
@@ -17,6 +18,7 @@ export class DomControls {
   private readonly bet: HTMLInputElement;
   private readonly turbo: HTMLInputElement;
   private readonly theme: HTMLSelectElement;
+  private readonly sound: HTMLInputElement;
   private readonly flip: HTMLButtonElement;
   private readonly retry: HTMLButtonElement;
   private readonly numbers = new Intl.NumberFormat('en-US', {
@@ -24,14 +26,18 @@ export class DomControls {
   });
   private readonly emit: (intent: ViewIntent) => void;
   private readonly changeTheme: (id: string) => void;
+  private readonly changeSound: (enabled: boolean) => void;
 
   constructor(
     root: HTMLElement, themes: readonly CoinTheme[],
     emit: (intent: ViewIntent) => void, changeTheme: (id: string) => void,
+    changeSound: (enabled: boolean) => void,
   ) {
     this.root = root;
     this.emit = emit;
     this.changeTheme = changeTheme;
+    this.changeSound = changeSound;
+    this.sound = requiredElement(root, '#sound', HTMLInputElement);
     this.bet = requiredElement(root, '#bet', HTMLInputElement);
     this.turbo = requiredElement(root, '#turbo', HTMLInputElement);
     this.theme = requiredElement(root, '#theme', HTMLSelectElement);
@@ -96,6 +102,13 @@ export class DomControls {
           ? copy.quoting : phaseCopy[model.phase]);
   }
 
+  setAudioState(state: AudioState): void {
+    this.root.dataset.audioState = state.mode;
+    this.sound.checked = state.enabled && state.mode !== 'unavailable';
+    this.sound.disabled = state.mode === 'unavailable' || state.mode === 'disposed';
+    this.setText('#sound-label', state.mode === 'unavailable' ? copy.soundUnavailable : copy.sound);
+  }
+
   dispose(): void { this.events.abort(); }
 
   private setText(selector: string, text: string): void {
@@ -113,7 +126,9 @@ export class DomControls {
   }
 
   private change(event: Event): void {
-    if (event.target === this.turbo) {
+    if (event.target === this.sound) {
+      this.changeSound(this.sound.checked);
+    } else if (event.target === this.turbo) {
       this.emit({ type: 'turbo-changed', enabled: this.turbo.checked });
     } else if (event.target === this.theme) {
       this.changeTheme(this.theme.value);

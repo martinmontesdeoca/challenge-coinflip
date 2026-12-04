@@ -2,6 +2,7 @@
   "version": 1,
   "id": "jade",
   "label": "Jade",
+  "soundProfile": "soft",
   "accent": "#80d4bc",
   "coinDiameter": 260,
   "durationMs": 1600,

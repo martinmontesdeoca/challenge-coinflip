@@ -2,6 +2,7 @@
   "version": 1,
   "id": "solar",
   "label": "Solar",
+  "soundProfile": "classic",
   "accent": "#e9c477",
   "coinDiameter": 260,
   "durationMs": 1600,
