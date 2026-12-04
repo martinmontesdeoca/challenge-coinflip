@@ -1,24 +1,45 @@
-# Draftea coin-flip mock game server
+# Coin Flip client and supplied mock server
 
-## Candidate client — MVP foundation
+## Client — MVP with a PixiJS View
 
-The candidate client currently contains Model–View–Presenter foundations in
-`client/model/`, `client/presenter/` and `client/composition.ts`. PixiJS is
-selected for the concrete View in a separate change. No renderer, browser-game
-entry or mock connection has been added at this checkpoint; `client/index.html`
-remains the supplied technical panel.
+The browser client uses Model–View–Presenter and PixiJS 8.23.0. This checkpoint
+shows the concrete View in a disconnected state: no GamePort or mock connection
+is supplied, no rounds are simulated, and play is disabled. Balance, quote and
+result remain absent. You can edit selection/Turbo preferences and switch the
+Solar/Jade coin art. The original technical panel is still client/index.html.
 
-Using the declared Node 24–26 and pnpm 12.9.0, validate the foundation with:
+With Node 24–26 and the declared pnpm 12.9.0:
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm run dev:client
+```
+
+Open http://127.0.0.1:5173/. This starts only the client View, not the mock.
+Vite 8.4.1 provides serving/building; tsc checks types independently.
 
 ```sh
 pnpm run typecheck:client
 pnpm run test:client
+pnpm run build:client
 ```
 
-The tests exercise isolated contracts, selection and lifecycle without a renderer
-or network. Round-flow testing waits for connection to the supplied mock.
-See ARCHITECTURE.md, DECISIONS.md and AI_LOG.md for current implementation scope,
-the PixiJS trade-off and actual validation evidence.
+The build is written to dist/client. After building, `pnpm run preview:client`
+serves it at http://127.0.0.1:4173/. No public deployment is included.
+
+Twelve isolated tests cover MVP contracts, theme validation and presentation
+math. Browser checks cover the disconnected controls and emulated responsive
+layouts; round-flow testing waits for the mock integration change. No
+three-second loading, comparative speed or real-phone result is claimed.
+
+Project-local `pnpm-workspace.yaml` selects the hoisted dependency layout so
+Windows does not require per-package symlink privileges. This is a package-manager
+setting, not a multi-package application architecture. See
+[pnpm settings](https://pnpm.io/settings).
+
+See ARCHITECTURE.md, DECISIONS.md, AI_LOG.md and client/assets/README.md for the
+current boundaries, renderer trade-off, validation and texture/theme contract.
+
 
 ## What this is
 
@@ -26,7 +47,7 @@ A deterministic coin-flip mock game server. Candidates build a casino coin-flip 
 
 ## Requirements and start
 
-Node 24 or newer (`engines` declares `>=24 <27`). The code runs on Node's native TypeScript type stripping, so there is no build step.
+Node 24 or newer (`engines` declares `>=24 <27`). The supplied server runs on Node's native TypeScript stripping and needs no build. The candidate View uses the separate Vite commands above.
 
 ```sh
 pnpm install
@@ -83,7 +104,11 @@ With the same seed, the same fixture and the same sequence of client frames and 
 ## Project layout
 
 - `src/`: protocol types, PRNG, clock, config, faults, engine, log, server and the entry point (`main.ts`).
-- `client/index.html`: plain browser test client, served at `/`.
+- `client/index.html`: unchanged original technical panel, served by the mock at `/`.
+- `client/model/`, `client/presenter/`, `client/composition.ts`: renderer-independent MVP.
+- `client/view/`, `client/assets/`: concrete PixiJS View, controls, themes and textures.
+- `client/game/`: separate browser entry and responsive styles.
+- `client/test/`: isolated client tests.
 - `test/`: `node:test` suites.
 - `fixtures/default.json`: default fixture.
 - `scripts/`: candidate seed generator (`seed.ts`) and scripted demo (`demo.ts`).

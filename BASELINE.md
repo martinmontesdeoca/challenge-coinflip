@@ -1,22 +1,20 @@
 # Starter baseline
 
-Date: 2026-12-04. This records setup and the MVP foundation, not a completed game.
+Date: 2026-12-04. This records setup, MVP and its disconnected View, not an integrated game.
 
-## Status at the MVP foundation checkpoint
+## Status at the PixiJS View checkpoint
 
-- Separate checkout and candidate fork are prepared. The supplied mock source,
-  fixtures, tests and original browser panel remain unchanged. Package scripts
-  now include independent client type checking and isolated client tests;
-  dependencies and the lockfile have not changed.
-- Model, Presenter, View contract and composition/disposal root are implemented.
-  They do not import a renderer or the server implementation. The recording View
-  is only a test collaborator; there is no offline game simulation.
-- PixiJS was selected by the candidate for a separate concrete View change.
-  No renderer is installed yet. No mock adapter or WebSocket client is present,
-  and the round flow has not been exercised by the new client.
-- The earlier documentation checkpoint was committed and published only to the
-  candidate fork as 9297d88. The MVP foundation is a separate candidate-authorized
-  checkpoint; each later commit requires explicit authorization and AI_LOG.md review.
+- Supplied mock source, fixtures, original tests/scripts and technical panel are
+  unchanged. MVP commit 603f75f was published only to the candidate fork.
+- The concrete PixiJS View is added without changing Model, Presenter, View
+  contract or the composition root. A separate browser entry supplies no
+  GamePort, so balance/quote/result stay absent and play is disabled.
+- Pinned PixiJS 8.23.0 and Vite 8.4.1 are added to package.json and the lockfile.
+  Both direct package metadata declare MIT. Existing direct dependency versions
+  and the package-manager declaration remain unchanged.
+- Node 24.22.3 and pnpm 12.9.0 were used. The project-local hoisted layout is
+  declared in pnpm-workspace.yaml. Frozen installation with ignored lifecycle
+  scripts passed. No global tooling or TLS-verification settings were weakened.
 
 ## Source and environment
 
@@ -24,9 +22,9 @@ Date: 2026-12-04. This records setup and the MVP foundation, not a completed gam
 - Original commit: `7a901e93481f809440b2bf6174bb1ad04c0fa0ab`.
 - Checkout is separate from the existing HTML5 demo and retains upstream history.
 - Runtime used: Node `24.22.3`, from the bundled desktop dependencies.
-- Initial setup used pnpm `11.25.0`. The MVP checks use the declared pnpm
-  `12.9.0`, invoked with Node 24.22.3. Package-manager declaration, dependency
-  versions and the supplied lockfile remain unchanged.
+- Initial setup used pnpm `11.25.0`. The MVP and View checks use the declared
+  pnpm `12.9.0`, invoked with Node 24.22.3. New renderer/build dependencies are
+  recorded in the lockfile; the original direct-package versions are retained.
 - Global Node was `18.20.4` and was not used to execute the mock.
 - Installation: `pnpm install --frozen-lockfile --ignore-scripts --fetch-retries=0`.
   The first attempt hit a certificate-chain error. Using Node's
@@ -37,7 +35,8 @@ Date: 2026-12-04. This records setup and the MVP foundation, not a completed gam
   incomplete view. The installed direct-package versions read during this review
   match the application lock entries: `ws@8.22.1`, `typescript@5.9.3`,
   `@types/node@24.19.2` and `@types/ws@8.18.2`. This version inspection is not a
-  fresh install with pnpm 12.9.0 and does not close that follow-up.
+  fresh install. The later View checkpoint additionally passed
+  `pnpm install --frozen-lockfile --ignore-scripts` using pnpm 12.9.0.
 
 ## Executed checks against the unchanged mock
 
@@ -132,7 +131,7 @@ not validate the new MVP foundation, a concrete game View, phone layout, perform
 audio or fault/recovery behavior. Automated setup results above are separate.
 The existing panel requires manual quote/round ID entry and has no animated coin.
 
-## MVP foundation checks — 2026-12-04
+## Historical MVP foundation checks — 2026-12-04
 
 | Command | Observed result |
 | --- | --- |
@@ -145,3 +144,41 @@ inactive commands without an adapter, construction without automatic connection,
 operation invalidation and ownership/disposal. The Node-only configuration has
 no DOM library. No renderer, browser-game check, network simulation or round-flow
 test was run. The supplied mock's historical 50-test result above is separate.
+
+## PixiJS View checks — 2026-12-04
+
+| Command | Observed result |
+| --- | --- |
+| `pnpm install --frozen-lockfile --ignore-scripts` | Passed with pnpm 12.9.0 |
+| `pnpm run typecheck` | Passed for the unchanged supplied project |
+| `pnpm run typecheck:client` | Passed browser-facing and Node-only isolated test checks |
+| `pnpm run test:client` | 12 isolated tests passed, 0 failed |
+| `pnpm run build:client` | Passed; static output in dist/client |
+| `pnpm audit --json` | Exit 1: one high advisory in existing ws@8.22.1 |
+
+The four added tests cover two theme manifests/rejection cases and pure
+presentation interpolation/cancellation. They do not place or settle rounds.
+
+The production View was served locally for browser verification and that preview
+process was stopped afterwards. Observed: successful critical asset load;
+Solar/Jade switching in the same scene; side selection by keyboard; Turbo
+preference; valid bet edits; zero rejected with the last accepted 25 restored;
+entering 10 cleared feedback. Play remained disabled and economic data absent.
+No console warnings/errors were observed.
+
+Emulated checks: 390×844 portrait showed the entire screen with page dimensions
+390×844, without scrolling. Desktop 1280×900 used two columns and vertical page
+scroll; landscape 844×390 also used two columns and vertical scrolling. Neither
+showed horizontal overflow. These are browser viewport checks, not real phones.
+
+Build output reports main JS at 295.96 kB / 91.93 kB gzip, plus separate renderer
+and utility chunks. This is emitted-file size, not measured initial transfer or
+a verified three-second startup under the challenge network profile. There is
+no comparative DOM/CSS performance result or integrated round-flow result.
+
+Dependency review found the starter's unchanged ws@8.22.1 affected by
+[GHSA-37g9-w4hg-h9qr](https://github.com/websockets/ws/security/advisories/GHSA-37g9-w4hg-h9qr)
+(memory exhaustion through automatic pong responses); the maintainer lists
+8.23.0 as the patched 8.x release. No server dependency fix was mixed into this
+View change. The browser bundle does not import ws and creates no mock socket.
+The audit finding remains real; the overall dependency audit is not clean.

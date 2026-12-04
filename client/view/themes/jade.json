@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "jade",
+  "label": "Jade",
+  "accent": "#80d4bc",
+  "coinDiameter": 260,
+  "durationMs": 1600,
+  "turboDurationMs": 450,
+  "textures": {
+    "heads": "jade-heads",
+    "tails": "jade-tails"
+  }
+}

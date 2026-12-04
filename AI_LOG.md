@@ -1,10 +1,10 @@
-# AI usage log — MVP foundation checkpoint
+# AI usage log — MVP and PixiJS View checkpoint
 
 Tool used: Codex. Date: 2026-12-04.
 
 Selected interactions about the coin-flip demo's design, implementation and
-validation. Requests are summarized. Model–View–Presenter foundations exist;
-the concrete PixiJS View and mock connection are separate changes.
+validation. Requests are summarized. Model–View–Presenter and its concrete
+PixiJS View exist; there is no mock connection or offline round simulation.
 
 ## 1. Server authority and recovery of uncertain rounds
 
@@ -25,25 +25,41 @@ not been implemented.
 deduplicate commands by request ID. Bounded replay does not guarantee receipt.
 Recovery and settlement remain unverified until integration with the mock.
 
-## 2. Candidate changes the rendering choice to PixiJS
+## 2. Candidate chooses PixiJS instead of the AI's DOM/CSS recommendation
 
-**Request summary:** Implement MVP and record PixiJS as the chosen View technology,
-justifying it through rendering control, growth, resources, game loop and
-maintainability rather than unmeasured performance.
+**AI recommendation:** Start with a small TypeScript client using semantic HTML
+controls and a CSS-transformed coin. For one coin and a few controls, DOM/CSS was
+the AI's recommended initial rendering approach.
 
-**AI contribution:** Initially proposed evaluating semantic DOM controls with a
-CSS-transformed coin as a small starting point.
+**Candidate decision — recommendation changed:** The candidate chose PixiJS for
+the game scene instead of the recommended DOM/CSS coin rendering. Semantic HTML
+controls are retained for accessible interaction; the renderer stays behind
+CoinFlipView.
 
-**Disposition:** Modified by the candidate. PixiJS is the selected scene renderer;
-semantic DOM controls remain the approach for accessible critical actions.
-The foundation depends only on CoinFlipView. The concrete renderer belongs to
-a separate change and has not been added yet.
+**Candidate's reasons:**
 
-**Why:** Precise sprite/transformation/effect control, texture ownership and
-reuse, elapsed-time animation and room for richer scenes fit HTML5 game
-development. For this simple coin, optimized DOM/CSS could perform similarly.
-The candidate explicitly rejected performance alone as sufficient justification;
-no comparative benchmark or speed advantage is claimed.
+- **Rendering:** Precise control over sprites, transformations, animations and
+  visual effects.
+- **Scalability:** A scene structure that can accommodate particles, effects,
+  additional elements and the presentation of new mechanics without replacing
+  the rendering architecture.
+- **Resource management:** Explicit texture loading, reuse and disposal.
+- **Game loop:** Time-based animation through a central ticker rather than
+  counting frames.
+- **Maintainability:** Keep game coordination separate from visuals through MVP,
+  making compatible graphics and animation changes local to the View.
+- **Technology fit:** Use a game-oriented toolset suited to professional HTML5
+  game development.
+
+**Tradeoff:** The candidate did not justify PixiJS solely through performance.
+For this simple game, optimized DOM/CSS could perform similarly; no meaningful
+speed advantage has been demonstrated. PixiJS adds dependency/download and
+resource-management costs. New game rules still require application/server
+changes; renderer extensibility does not provide those rules.
+
+**Implementation status:** The concrete PixiJS View is implemented as described
+in entry 6. This decision does not claim a comparative benchmark or a connection
+to the mock.
 
 ## 3. Verify the supplied round lifecycle before building presentation
 
@@ -78,16 +94,17 @@ that maps read-only View models and semantic intents, a passive View interface,
 operation cancellation/versioning and an explicit composition/disposal root.
 Presentation completion includes round and presentation identity.
 
-**Disposition:** Implemented at the foundation level. The candidate's separation
-of MVP, concrete rendering and integration is preserved. No WebSocket adapter,
-offline outcome simulation or new browser game entry is included.
+**Disposition at the MVP checkpoint:** Implemented at the foundation level. The candidate's separation
+of MVP, concrete rendering and integration is preserved. At that checkpoint,
+no WebSocket adapter, offline outcome simulation or browser game entry was included.
+Entry 6 records the later concrete View and browser entry.
 
 **Why:** Model/Presenter can be checked without a renderer or network. Turbo
 stays a visual preference. The disconnected state exposes no invented quote,
 balance or outcome and keeps economic commands inactive.
 
-**Validation:** `pnpm run typecheck:client` passed browser and Node-only type
-checks. `pnpm run test:client` passed eight isolated tests for disconnected
+**MVP checkpoint validation:** `pnpm run typecheck:client` passed browser and
+Node-only type checks. `pnpm run test:client` passed eight isolated tests for disconnected
 state, selection/limits, Turbo isolation, absent-adapter behavior, cancellation
 and disposal. These are not round-flow, rendering, recovery or settlement tests.
 
@@ -101,3 +118,38 @@ an invalid-bet notice visible even when the user restored the valid value.
 while retaining the selected amount and avoiding an unnecessary quote request.
 Added the boundary case to the isolated input test; it passes. This correction
 concerns input feedback and does not exercise a round or connection.
+
+## 6. Implement the passive PixiJS View without a mock connection
+
+**Request summary:** Continue with a concrete PixiJS View after the MVP checkpoint,
+keep the mock connection separate and wait for integration before testing rounds.
+
+**AI contribution:** Implemented the View against the existing interface, with
+semantic HTML controls, a Pixi scene/private ticker, elapsed-time motion helper,
+loading/error handling, reduced-motion/visibility handling, texture ownership
+and two validated visual themes. Added a separate Vite browser entry while
+preserving the original technical panel and all Model/Presenter code.
+
+**Disposition:** Implemented without a GamePort. The page stays disconnected,
+shows absent balance/quote/result and keeps play disabled. It does not invent
+server responses or run a local economic simulation.
+
+**Why:** This makes renderer boundaries and compatible art substitution reviewable
+before integrating transport. PixiJS was chosen for its rendering/resources/game
+loop capabilities, not an assumed speed advantage over DOM/CSS.
+
+**Review corrections:** Initial phone layout required excessive scrolling;
+compacted the portrait controls and verified the complete disconnected screen at
+390×844. The first input handler did not consistently synchronize the edited bet
+during browser checks. Switched bet editing to input events, blocked invalid
+drafts and restored the last valid amount on blur. A check confirmed that an
+invalid zero restores the previously accepted 25, shows validation feedback and
+leaves play disabled; entering 10 clears feedback.
+
+**Validation:** The frozen install, client/original type checks and production
+build passed. Twelve isolated tests passed: the original eight plus theme
+validation/rejection and pure motion math. Browser checks covered both themes,
+keyboard side selection, Turbo preference and valid/invalid bet edits; no console
+warnings/errors were observed. Responsive checks used emulated 390×844, 1280×900
+and 844×390 viewports, not real phones. These checks never placed or settled a
+round and do not establish network recovery, audio or loading performance.

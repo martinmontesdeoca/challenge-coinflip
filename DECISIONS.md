@@ -1,8 +1,8 @@
-# Decision log — MVP foundation checkpoint
+# Decision log — MVP and PixiJS View checkpoint
 
 These entries describe the current implementation and the candidate's decisions.
-The MVP foundation is implemented. The concrete PixiJS View and the connection
-to the supplied mock belong to separate changes; no round flow has been tested.
+The MVP foundation and concrete PixiJS View are implemented as separate changes.
+The connection to the supplied mock is not implemented; no round flow has been tested.
 
 ## D01 — Keep the supplied mock as the integration authority
 
@@ -16,7 +16,7 @@ The Model consumes semantic snapshots through an injected GamePort.
 provided starter directly.
 
 **Why:** The challenge evaluates a client against a specific server. Keeping the
-mock unchanged preserves a reproducible integration boundary. The MVP checkpoint
+mock unchanged preserves a reproducible integration boundary. The current checkpoint
 adds no WebSocket adapter, alternate server or offline outcome simulation.
 
 **Revisit:** Reassess mappings if the protocol changes or a verified integration
@@ -50,25 +50,30 @@ authentication.
 
 ## D03 — Select PixiJS for the View, without an unmeasured performance claim
 
-**Status:** Selected explicitly by the candidate. Not installed or implemented
-in the MVP foundation checkpoint; the concrete View is a separate change.
+**Status:** Selected by the candidate and implemented in the concrete View
+using pinned PixiJS 8.23.0. Vite 8.4.1 serves/builds the TypeScript browser entry.
 
 **Decision:** Use PixiJS with TypeScript for the game scene and semantic DOM
 controls for critical interactions. Keep the renderer behind CoinFlipView.
 
-**Options:** DOM/CSS, PixiJS or a 3D renderer. The earlier AI recommendation to
-start with a CSS-transformed coin was superseded by the candidate's selection.
+**Options:** DOM/CSS, PixiJS or a 3D renderer. The AI initially recommended
+DOM/CSS for the coin; the candidate chose PixiJS instead for the reasons below.
 
-**Why:** PixiJS gives precise sprite, transform, animation and effect control;
-a scene structure that can grow to particles and additional elements; explicit
-texture loading, reuse and disposal; and a ticker for elapsed-time animation.
-These capabilities suit professional HTML5 game development while MVP keeps
-visual representation separate from game coordination.
+**Why — candidate's rationale:**
+
+- **Rendering:** Precise sprite, transformation, animation and effect control.
+- **Scalability:** Add richer visual elements, particles and presentations of new
+  mechanics within the same rendering architecture.
+- **Resources:** Explicit texture loading, reuse and disposal.
+- **Game loop:** Drive animation by elapsed time through a central ticker.
+- **Maintainability:** Keep game coordination separate from its visual
+  representation behind the MVP View contract.
+- **Technology fit:** Use tooling suited to professional HTML5 game development.
 
 **Tradeoff:** For one coin, optimized DOM/CSS may perform similarly. PixiJS adds
 dependency, download and resource-management costs. No comparative performance
-advantage is claimed; loading and device performance must be measured when the
-concrete View exists. Extending presentation does not automatically implement
+advantage is claimed; build output is available, but first-interaction latency
+under the challenge network profile and real-device performance are not measured. Extending presentation does not automatically implement
 new game rules.
 
 **References:** [PixiJS Application](https://pixijs.com/8.x/guides/components/application),
@@ -80,9 +85,9 @@ and animation behavior before making performance or mobile-compatibility claims.
 
 ## D04 — Model–View–Presenter with a passive View
 
-**Status:** Implemented as Model, Presenter, semantic View contract and composition
-root. Eight isolated tests and strict type checks pass. No concrete View or
-network adapter is included in this checkpoint.
+**Status:** Model, Presenter and composition from the MVP commit are unchanged.
+PixiCoinFlipView now implements the contract. Twelve isolated tests, strict
+type checks and the View build pass. No network adapter is included.
 
 **Decision:** The Model owns selection, state transitions and allowed commands.
 The Presenter maps snapshots into View models and presentation commands. The
@@ -105,5 +110,46 @@ a Presenter preference and cannot directly mutate the Model. Round completion,
 duplicate settlement and recovery still require mock-backed flow verification.
 
 **Evidence:** The recording View exercises selection, disconnected rendering,
-Turbo isolation and disposal without a DOM, PixiJS or network. These tests do not
-prove graphics substitution or complete server integration.
+Turbo isolation and disposal without a DOM, PixiJS or network. The concrete
+scene also swaps Solar/Jade assets in browser checks without changing those
+layers. No second renderer or complete server integration is demonstrated.
+
+## D05 — Keep theme data visual and texture ownership explicit
+
+**Status:** Implemented and checked with two manifests and browser theme switching.
+
+**Decision:** Versioned JSON themes contain semantic texture IDs, colors, size and
+motion durations. A fixed View catalog resolves local SVGs. The asset owner
+loads/reuses textures and unloads only after scene destruction.
+
+**Options:** Hardcode filenames throughout the scene, or keep compatible visuals
+in validated configuration behind a single texture owner.
+
+**Why:** Compatible art replacement should not alter application coordination.
+Rejecting unknown IDs and invalid configuration makes critical asset failures
+explicit. The manifest never controls game economics or executes scripts.
+
+**Tradeoff:** Four small SVG faces are loaded at startup for synchronous theme
+switching. This is a simple resource policy, not evidence of meeting the
+three-second network target. New IDs need explicit catalog registration.
+
+## D06 — One elapsed-time ticker, with semantic controls outside canvas
+
+**Status:** Implemented. Timing math has isolated tests; actual round playback
+and completion through the server are not exercised.
+
+**Decision:** A private Pixi application ticker advances visual motion in
+milliseconds, clamps long gaps and stops while idle/hidden. Critical controls
+remain native HTML, with keyboard operation and live status text.
+
+**Options:** Independent animation loops per effect or a single scene clock;
+canvas-only input or semantic controls alongside the scene.
+
+**Why:** One clock gives motion a clear owner and cleanup path. Keeping input
+semantic permits keyboard use without giving the View authority over outcomes.
+Reduced-motion preferences skip repeated spins; Turbo changes duration only.
+
+**Tradeoff:** DOM and canvas share layout responsibilities. Input drafts must
+not enable a command for an amount different from the Model's selection.
+Browser review found and corrected draft synchronization: input events update
+the Model; invalid drafts block play and restore the last valid amount on blur.

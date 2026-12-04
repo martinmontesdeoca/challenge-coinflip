@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101c21">
+  <meta name="description" content="Coin Flip game view. Demo credits only.">
+  <title>Coin Flip</title>
+</head>
+<body>
+  <main id="game" class="game" aria-labelledby="game-title">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Coin Flip home"><span class="brand-mark" aria-hidden="true">C</span><span data-text="title">Coin Flip</span></a>
+      <span id="connection" class="connection" role="status">Offline</span>
+    </header>
+    <section class="intro">
+      <p class="eyebrow" data-text="eyebrow">A LITTLE LUCK. YOUR CALL.</p>
+      <h1 id="game-title" data-text="heading">Choose your side.</h1>
+      <p class="subtitle" data-text="subtitle">One coin. Two possibilities.</p>
+    </section>
+    <div class="board">
+      <section class="visual-panel" aria-label="Coin and results">
+        <div class="visual-toolbar">
+          <span class="visual-label">THE COIN</span>
+          <label class="theme-label"><span data-text="theme">Coin style</span><select id="theme" aria-label="Coin style" disabled></select></label>
+        </div>
+        <div id="scene" class="scene" aria-hidden="true"></div>
+        <div id="startup" class="startup" role="status">
+          <span id="startup-text">Preparing your coin</span>
+          <progress id="load-progress" max="1" value="0" aria-label="View loading progress"></progress>
+        </div>
+        <div class="result-panel">
+          <p class="result-kicker" data-text="result">Result</p>
+          <p id="result" class="result-text" aria-live="polite">Your next story starts with a flip.</p>
+          <div class="result-details"><span>Applied <strong id="applied">—</strong></span><span>Payout <strong id="payout">—</strong></span></div>
+        </div>
+      </section>
+      <section class="controls-panel" aria-label="Game controls">
+        <div class="balance-block"><span class="label" data-text="balance">Balance</span><strong id="balance">—</strong><span class="credits-label">DEMO CREDITS</span></div>
+        <div class="stats">
+          <div><span class="label" data-text="wins">Wins</span><strong id="wins">0</strong></div>
+          <div><span class="label" data-text="losses">Losses</span><strong id="losses">0</strong></div>
+          <div><span class="label" data-text="quote">Multiplier</span><strong id="multiplier">—</strong></div>
+        </div>
+        <label class="bet-label" for="bet" data-text="bet">Your bet</label>
+        <div class="bet-input"><span aria-hidden="true">◈</span><input id="bet" type="number" required min="1" max="5000" step="1" inputmode="numeric" value="10" aria-describedby="bet-hint" disabled><span class="unit">credits</span></div>
+        <p id="bet-hint" class="hint" data-text="betHint">Whole credits · 1–5,000</p>
+        <fieldset class="side-picker"><legend data-text="side">Your side</legend>
+          <button class="side-button" type="button" data-pick="heads" aria-pressed="true" disabled><span class="side-symbol" aria-hidden="true">H</span><span data-text="heads">Heads</span></button>
+          <button class="side-button" type="button" data-pick="tails" aria-pressed="false" disabled><span class="side-symbol" aria-hidden="true">T</span><span data-text="tails">Tails</span></button>
+        </fieldset>
+        <div class="play-options"><span>Make your call</span><label class="turbo-label"><input id="turbo" type="checkbox" disabled><span class="switch" aria-hidden="true"></span><span data-text="turbo">Turbo</span></label></div>
+        <button id="flip" class="flip-button" type="button" data-text="flip" disabled>Flip coin</button>
+        <button id="retry" class="retry-button" type="button" data-text="retry" hidden>Reconnect</button>
+        <p id="notice" class="notice" role="status">Waiting for a connection. Play is unavailable.</p>
+      </section>
+    </div>
+    <footer data-text="footer">Demo credits · No real money</footer>
+  </main>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

@@ -15,14 +15,19 @@
     "demo": "node scripts/demo.ts",
     "seed": "node scripts/seed.ts",
     "typecheck:client": "tsc -p tsconfig.client.json && tsc -p tsconfig.client-tests.json",
-    "test:client": "node --test \"client/test/**/*.test.ts\""
+    "test:client": "node --test \"client/test/**/*.test.ts\"",
+    "dev:client": "vite client/game --host 127.0.0.1 --port 5173 --strictPort",
+    "build:client": "vite build client/game --outDir ../../dist/client --emptyOutDir",
+    "preview:client": "vite preview client/game --outDir ../../dist/client --host 127.0.0.1 --port 4173 --strictPort"
   },
   "dependencies": {
+    "pixi.js": "8.23.0",
     "ws": "^8.22.1"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
     "@types/ws": "^8.18.2",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vite": "8.4.1"
   }
 }

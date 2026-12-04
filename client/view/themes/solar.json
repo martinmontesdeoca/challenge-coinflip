@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "solar",
+  "label": "Solar",
+  "accent": "#e9c477",
+  "coinDiameter": 260,
+  "durationMs": 1600,
+  "turboDurationMs": 450,
+  "textures": {
+    "heads": "solar-heads",
+    "tails": "solar-tails"
+  }
+}
