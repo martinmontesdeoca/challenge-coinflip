@@ -1,3 +1,5 @@
+import { MockGamePort } from '../adapters/mock-game-port.ts';
+import { demoSession } from './demo-session.ts';
 import { createCoinFlipClient } from '../composition.ts';
 import type { CoinFlipClient } from '../composition.ts';
 import { PixiCoinFlipView } from '../view/pixi-coin-flip-view.ts';
@@ -25,8 +27,15 @@ async function boot(): Promise<void> {
     view.dispose();
     return;
   }
-  // No GamePort: no session, socket, simulated round or economic action.
-  client = createCoinFlipClient({ view });
+  const identity = demoSession();
+  const endpoint = new URL('/games/coinflip', window.location.href);
+  endpoint.protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const gamePort = new MockGamePort({
+    endpoint: endpoint.href, userId: identity.userId, sessionId: identity.sessionId,
+    saveSession: identity.saveSession,
+  });
+  client = createCoinFlipClient({ view, gamePort });
+  void client.model.connect();
   startup.hidden = true;
   root.dataset.loaded = 'true';
 }

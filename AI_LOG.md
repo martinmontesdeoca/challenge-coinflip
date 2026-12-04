@@ -1,10 +1,10 @@
-# AI usage log — MVP and PixiJS View checkpoint
+# AI usage log — MVP, PixiJS and mock integration
 
 Tool used: Codex. Date: 2026-12-04.
 
 Selected interactions about the coin-flip demo's design, implementation and
 validation. Requests are summarized. Model–View–Presenter and its concrete
-PixiJS View exist; there is no mock connection or offline round simulation.
+PixiJS View now connect to the supplied mock; there is no offline round simulation.
 
 ## 1. Server authority and recovery of uncertain rounds
 
@@ -18,12 +18,12 @@ idempotency keys.
 
 **Disposition:** Kept the source-supported constraints. The Model now depends
 on GamePort for semantic snapshots and commands. It has no payout formula,
-outcome RNG, local refund or implicit placement retry. The network adapter has
-not been implemented.
+outcome RNG, local refund or implicit placement retry. The network adapter is
+now implemented; entry 7 describes the integration and its evidence.
 
 **Why:** The mock debits on placement, credits on acknowledgment and does not
 deduplicate commands by request ID. Bounded replay does not guarantee receipt.
-Recovery and settlement remain unverified until integration with the mock.
+Recovery and settlement are now exercised by the cases described in entry 7.
 
 ## 2. Candidate chooses PixiJS instead of the AI's DOM/CSS recommendation
 
@@ -58,8 +58,8 @@ resource-management costs. New game rules still require application/server
 changes; renderer extensibility does not provide those rules.
 
 **Implementation status:** The concrete PixiJS View is implemented as described
-in entry 6. This decision does not claim a comparative benchmark or a connection
-to the mock.
+in entry 6. This rendering decision does not claim a comparative benchmark.
+Separate mock integration evidence is described in entry 7.
 
 ## 3. Verify the supplied round lifecycle before building presentation
 
@@ -80,7 +80,7 @@ They do not demonstrate an animated client or the newly written MVP foundation.
 **Verification limits:** The setup run passed 50 supplied tests, the server type
 check and its scripted demo. The supplied tests, scripted demo and browser round
 were not rerun for this checkpoint. The original type check also passes now.
-New round-flow testing waits for mock integration.
+Current client round-flow evidence is described separately in entry 7.
 
 ## 4. Implement the candidate's Model–View–Presenter direction
 
@@ -119,7 +119,7 @@ while retaining the selected amount and avoiding an unnecessary quote request.
 Added the boundary case to the isolated input test; it passes. This correction
 concerns input feedback and does not exercise a round or connection.
 
-## 6. Implement the passive PixiJS View without a mock connection
+## 6. Implement the passive PixiJS View — historical View-only checkpoint
 
 **Request summary:** Continue with a concrete PixiJS View after the MVP checkpoint,
 keep the mock connection separate and wait for integration before testing rounds.
@@ -130,7 +130,7 @@ loading/error handling, reduced-motion/visibility handling, texture ownership
 and two validated visual themes. Added a separate Vite browser entry while
 preserving the original technical panel and all Model/Presenter code.
 
-**Disposition:** Implemented without a GamePort. The page stays disconnected,
+**Disposition at that checkpoint:** Implemented without a GamePort; the page stayed disconnected,
 shows absent balance/quote/result and keeps play disabled. It does not invent
 server responses or run a local economic simulation.
 
@@ -146,10 +146,51 @@ drafts and restored the last valid amount on blur. A check confirmed that an
 invalid zero restores the previously accepted 25, shows validation feedback and
 leaves play disabled; entering 10 clears feedback.
 
-**Validation:** The frozen install, client/original type checks and production
+**Validation at the View-only checkpoint:** The frozen install, client/original type checks and production
 build passed. Twelve isolated tests passed: the original eight plus theme
 validation/rejection and pure motion math. Browser checks covered both themes,
 keyboard side selection, Turbo preference and valid/invalid bet edits; no console
 warnings/errors were observed. Responsive checks used emulated 390×844, 1280×900
 and 844×390 viewports, not real phones. These checks never placed or settled a
 round and do not establish network recovery, audio or loading performance.
+
+## 7. Connect MVP to the supplied mock and verify recovery
+
+**Request summary:** After the separate PixiJS View checkpoint, connect the
+server/mock to MVP and continue updating documentation.
+
+**AI contribution:** Implemented a native WebSocket adapter behind GamePort,
+runtime validation and minor-unit conversion, request correlation, generation/
+duplicate handling, bounded timeouts, heartbeat, quote expiry/pushes, session
+resume and bounded recovery. The local Vite route proxies the mock. The View
+contract and Presenter remain independent of transport; the supplied server
+source, fixtures, tests and scripts are unchanged.
+
+**Disposition:** The browser now receives real server snapshots, presents the
+confirmed round and acknowledges after PixiJS completes. No offline economic
+simulation or automatic resend of an uncertain bet was introduced.
+
+**Why:** The supplied protocol does not deduplicate commands by request ID.
+Recovery must inspect welcome/openRound and the confirmed balance. The Model
+tracks a known pending acknowledgment so a lost reply can be reconciled without
+another ack or duplicate count. A new/non-resumed session resets that context.
+Applied multipliers come from the round even when a tier push was missed.
+
+**Review correction:** Reload recovered the round but initially left the default
+bet/pick in the controls. Added a real-server regression with a fresh Model
+resuming 25 credits/Tails. It failed with 10/Heads; Model.present now restores the
+server-confirmed selection. The regression and all integration cases pass.
+
+**Validation:** Sixteen isolated tests and ten integration tests against the
+actual supplied server passed. Integration covers duplicate/rapid commands,
+stale completion after presentation drop, lost ack response, timeout after debit,
+quote expiry, session replacement, heartbeat, tier pushes/applied multiplier and
+reload selection. Test clocks/fault controls are isolated from the browser bundle;
+tests wait on socket/state events rather than sleep through game time.
+
+Client/Node/tool type checks and the production build passed. The connected
+browser completed Pixi playback and settlement: one observed example started at
+1000, bet 10/Heads at 1.95x, returned Tails/payout0 and confirmed 990 with one loss.
+Open-round reload also restored 25/Tails after the correction. Broader browser
+counts are not used as isolated economic evidence. This is local integration
+evidence, not real-phone, audio or constrained-network performance validation.

@@ -1,20 +1,20 @@
 # Starter baseline
 
-Date: 2026-12-04. This records setup, MVP and its disconnected View, not an integrated game.
+Date: 2026-12-04. This records setup, MVP, View and local mock integration.
 
-## Status at the PixiJS View checkpoint
+## Status at the mock integration checkpoint
 
-- Supplied mock source, fixtures, original tests/scripts and technical panel are
-  unchanged. MVP commit 603f75f was published only to the candidate fork.
-- The concrete PixiJS View is added without changing Model, Presenter, View
-  contract or the composition root. A separate browser entry supplies no
-  GamePort, so balance/quote/result stay absent and play is disabled.
-- Pinned PixiJS 8.23.0 and Vite 8.4.1 are added to package.json and the lockfile.
-  Both direct package metadata declare MIT. Existing direct dependency versions
-  and the package-manager declaration remain unchanged.
-- Node 24.22.3 and pnpm 12.9.0 were used. The project-local hoisted layout is
-  declared in pnpm-workspace.yaml. Frozen installation with ignored lifecycle
-  scripts passed. No global tooling or TLS-verification settings were weakened.
+- The client now connects through MockGamePort/RpcSocket. The provided server
+  source, fixtures, original tests/scripts and technical panel remain unchanged.
+- Existing MVP and View checkpoints are commits `603f75f` and `bc0b5da` in the candidate
+  fork. Integration adds no runtime dependency or lockfile change.
+- Presenter and the View contract stay independent of transport. Model and
+  composition add confirmed-session recovery and owned retry coordination.
+- The browser explicitly connects through the local Vite WebSocket proxy.
+  Server snapshots provide balance, quotes, rounds, applied multiplier and payout.
+- Sixteen isolated tests and ten integration cases against the actual server
+  pass, as do client/Node/tool type checks, the supplied project type check and
+  the production build. Prior setup/View evidence below remains historical.
 
 ## Source and environment
 
@@ -145,7 +145,7 @@ operation invalidation and ownership/disposal. The Node-only configuration has
 no DOM library. No renderer, browser-game check, network simulation or round-flow
 test was run. The supplied mock's historical 50-test result above is separate.
 
-## PixiJS View checks — 2026-12-04
+## Historical PixiJS View checks — 2026-12-04
 
 | Command | Observed result |
 | --- | --- |
@@ -182,3 +182,50 @@ Dependency review found the starter's unchanged ws@8.22.1 affected by
 8.23.0 as the patched 8.x release. No server dependency fix was mixed into this
 View change. The browser bundle does not import ws and creates no mock socket.
 The audit finding remains real; the overall dependency audit is not clean.
+
+## Mock integration checks — 2026-12-04
+
+| Command | Observed result |
+| --- | --- |
+| `pnpm run typecheck:client` | Passed: client, Node tests and Vite tool configuration |
+| `pnpm run typecheck` | Passed for the supplied project |
+| `pnpm run test:client` | 16 isolated tests passed, 0 failed |
+| `pnpm run test:integration` | 10 real-server integration tests passed, 0 failed |
+| `pnpm run build:client` | Passed; output in dist/client |
+
+The integration harness starts the unchanged supplied server in child processes,
+using validated fixture options and its ManualClock. Client scheduling is also
+controlled. Tests wait on actual socket/IPC/state events; no game-time sleeps or
+browser-accessible result forcing are used.
+
+Covered cases: duplicate replies plus repeated commands settle once; disconnect
+during presentation resumes the same open round; obsolete completion is ignored;
+a lost ack response reconciles the confirmed balance without another ack; a
+placement timeout recovers debit/open round without another placement; quote
+expiry refreshes only the quote; replacement stops reconnect competition;
+heartbeat ping/pong; quote_changed preserves quote identity/expiry; the applied
+multiplier is shown even after a missed push; a fresh Model restores an open
+round's bet/pick. Several assertions share one case, giving ten tests.
+
+A regression for a fresh Model resuming 25/Tails first failed with 10/Heads.
+Model.present now restores selection from the confirmed round; the case and
+full integration suite pass.
+
+The production build was exercised in the real PixiJS browser View through the
+local proxy. One observed flow showed balance 1000, bet 10/Heads, quote 1.95,
+server result Tails/payout 0, then balance 990 and losses 1 after acknowledgment.
+After the correction, reload during a 25/Tails round showed the recovered
+selection 25/Tails and server-debited balance 975. Browser checks are smoke
+evidence; exact command/count assertions come from isolated integration cases.
+
+No mock messages, player/session identifiers or full response payloads are
+published here. Identifiers are persisted only for the unauthenticated demo:
+browser-profile player ID in localStorage, per-tab session ID in sessionStorage.
+No balance or result is persisted as financial authority. Current Model counters
+do not reconstruct unavailable historical totals.
+
+The final build reports main JS 307.75 kB / 95.36 kB gzip plus separate chunks.
+These are emitted-file sizes, not measured startup transfer/time. No real-device,
+audio, prolonged-session or challenge-network performance result is claimed.
+The existing ws@8.22.1 advisory recorded above remains; no dependency change or
+server-side fix is included in this client integration.

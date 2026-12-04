@@ -89,7 +89,9 @@ export class DomControls {
     this.setText('#applied', completed && model.appliedMultiplier !== null
       ? model.appliedMultiplier.toFixed(2) + '×' : '—');
     this.setText('#notice', model.notice !== null ? noticeCopy[model.notice]
-      : model.phase === 'disconnected' ? copy.offline : phaseCopy[model.phase]);
+      : model.phase === 'disconnected' ? copy.offline
+        : (model.phase === 'ready' || model.phase === 'settled') && model.quotedMultiplier === null
+          ? copy.quoting : phaseCopy[model.phase]);
   }
 
   dispose(): void { this.events.abort(); }

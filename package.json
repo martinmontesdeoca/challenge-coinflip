@@ -14,11 +14,12 @@
     "typecheck": "tsc --noEmit",
     "demo": "node scripts/demo.ts",
     "seed": "node scripts/seed.ts",
-    "typecheck:client": "tsc -p tsconfig.client.json && tsc -p tsconfig.client-tests.json",
+    "typecheck:client": "tsc -p tsconfig.client.json && tsc -p tsconfig.client-tests.json && tsc -p tsconfig.tools.json",
     "test:client": "node --test \"client/test/**/*.test.ts\"",
-    "dev:client": "vite client/game --host 127.0.0.1 --port 5173 --strictPort",
-    "build:client": "vite build client/game --outDir ../../dist/client --emptyOutDir",
-    "preview:client": "vite preview client/game --outDir ../../dist/client --host 127.0.0.1 --port 4173 --strictPort"
+    "dev:client": "vite client/game --config vite.config.ts --host 127.0.0.1 --port 5173 --strictPort",
+    "build:client": "vite build client/game --config vite.config.ts --outDir ../../dist/client --emptyOutDir",
+    "preview:client": "vite preview client/game --config vite.config.ts --outDir ../../dist/client --host 127.0.0.1 --port 4173 --strictPort",
+    "test:integration": "node --test \"client/integration/**/*.test.ts\""
   },
   "dependencies": {
     "pixi.js": "8.23.0",

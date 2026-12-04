@@ -26,6 +26,7 @@
     "client/**/*.ts"
   ],
   "exclude": [
-    "client/test"
+    "client/test",
+    "client/integration"
   ]
 }

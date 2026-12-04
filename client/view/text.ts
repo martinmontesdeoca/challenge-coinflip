@@ -10,6 +10,7 @@ export const copy = {
   offline: 'Waiting for a connection. Play is unavailable.',
   footer: 'Demo credits · No real money', loading: 'Preparing your coin',
   startupError: 'The game view could not load. Reload to try again.',
+  quoting: 'Updating quote…',
   betHint: 'Whole credits · 1–5,000',
 } as const;
 
@@ -21,6 +22,8 @@ export const phaseCopy: Readonly<Record<GameState['phase'], string>> = {
 };
 
 export const noticeCopy: Readonly<Record<Notice, string>> = {
+  'protocol-error': 'Unexpected server data. Reconnect to verify the session.',
+  'insufficient-balance': 'Your balance is below the selected bet.',
   'invalid-bet': 'Enter a whole-credit bet from 1 to 5,000.',
   'quote-expired': 'The quote expired. A fresh quote is required.',
   'multiplier-changed': 'The applied multiplier differs from the quoted multiplier.',

@@ -1,45 +1,65 @@
 # Coin Flip client and supplied mock server
 
-## Client — MVP with a PixiJS View
+## Connected client — MVP and PixiJS
 
-The browser client uses Model–View–Presenter and PixiJS 8.23.0. This checkpoint
-shows the concrete View in a disconnected state: no GamePort or mock connection
-is supplied, no rounds are simulated, and play is disabled. Balance, quote and
-result remain absent. You can edit selection/Turbo preferences and switch the
-Solar/Jade coin art. The original technical panel is still client/index.html.
+The TypeScript client uses Model–View–Presenter, PixiJS 8.23.0 and an injected
+MockGamePort. Quotes, results, applied multipliers, payouts and balances come
+from the supplied server. The View contains no socket or game-outcome logic.
 
-With Node 24–26 and the declared pnpm 12.9.0:
+With Node 24–26 and pnpm 12.9.0, install once:
 
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts
+```
+
+Start the supplied mock in one terminal:
+
+```sh
+pnpm start
+```
+
+Start the client in a second terminal:
+
+```sh
 pnpm run dev:client
 ```
 
-Open http://127.0.0.1:5173/. This starts only the client View, not the mock.
-Vite 8.4.1 provides serving/building; tsc checks types independently.
+Open http://127.0.0.1:5173/. Vite proxies /games/coinflip to the local mock on 8080.
+The original technical panel remains at http://127.0.0.1:8080/.
+
+The client connects, quotes on bet changes/expiry, presents the server round and
+acknowledges after animation. Turbo changes visual timing only. Recovery resumes
+open rounds after disconnect/reload; a replaced tab stops reconnecting.
+Solar/Jade are interchangeable visual themes with semantic HTML controls.
+
+This is the supplied unauthenticated demo protocol. A browser-shared player ID
+and per-tab session ID preserve the demo context; they are not production
+authentication. The run counters do not reconstruct unavailable server history.
+The page uses demo credits only.
 
 ```sh
 pnpm run typecheck:client
 pnpm run test:client
+pnpm run test:integration
 pnpm run build:client
 ```
 
-The build is written to dist/client. After building, `pnpm run preview:client`
-serves it at http://127.0.0.1:4173/. No public deployment is included.
+Checks cover 16 isolated tests and 10 integration cases against the actual supplied
+server. The integration harness uses controlled clocks and isolated fault/
+delivery controls; it is excluded from the browser bundle. Browser checks also
+exercise the connected PixiJS View. Device/network performance is not established
+by these tests.
 
-Twelve isolated tests cover MVP contracts, theme validation and presentation
-math. Browser checks cover the disconnected controls and emulated responsive
-layouts; round-flow testing waits for the mock integration change. No
-three-second loading, comparative speed or real-phone result is claimed.
+The build is in dist/client. After building, `pnpm run preview:client` serves it
+at http://127.0.0.1:4173/ with the same local proxy. Static deployment needs its
+own same-origin WebSocket route; no public deployment is included.
 
-Project-local `pnpm-workspace.yaml` selects the hoisted dependency layout so
-Windows does not require per-package symlink privileges. This is a package-manager
-setting, not a multi-package application architecture. See
-[pnpm settings](https://pnpm.io/settings).
+Project-local pnpm-workspace.yaml selects the hoisted dependency layout for
+Windows. Vite 8.4.1 serves/builds; independent tsc configurations check client,
+Node tests and tool configuration.
 
-See ARCHITECTURE.md, DECISIONS.md, AI_LOG.md and client/assets/README.md for the
-current boundaries, renderer trade-off, validation and texture/theme contract.
-
+See ARCHITECTURE.md, DECISIONS.md, AI_LOG.md, BASELINE.md and client/assets/README.md
+for boundaries, reasoning, validation and the texture contract.
 
 ## What this is
 
@@ -107,8 +127,9 @@ With the same seed, the same fixture and the same sequence of client frames and 
 - `client/index.html`: unchanged original technical panel, served by the mock at `/`.
 - `client/model/`, `client/presenter/`, `client/composition.ts`: renderer-independent MVP.
 - `client/view/`, `client/assets/`: concrete PixiJS View, controls, themes and textures.
+- `client/adapters/`, `client/runtime/`: mock protocol/connection and bounded recovery.
 - `client/game/`: separate browser entry and responsive styles.
-- `client/test/`: isolated client tests.
+- `client/test/`: isolated client tests; `client/integration/`: real-server tests.
 - `test/`: `node:test` suites.
 - `fixtures/default.json`: default fixture.
 - `scripts/`: candidate seed generator (`seed.ts`) and scripted demo (`demo.ts`).

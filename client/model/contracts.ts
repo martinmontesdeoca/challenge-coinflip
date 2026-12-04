@@ -23,6 +23,7 @@ export interface Round {
 }
 
 export interface SessionSnapshot {
+  readonly resumed: boolean;
   readonly sessionId: string;
   readonly balanceMinor: number;
   readonly openRound: Round | null;
@@ -36,6 +37,8 @@ export interface Settlement {
 export type GameEvent =
   | { readonly type: 'balance-changed'; readonly balanceMinor: number }
   | { readonly type: 'quote-changed'; readonly quote: Quote }
+  | { readonly type: 'quote-expired'; readonly quoteId: string }
+  | { readonly type: 'protocol-error' }
   | { readonly type: 'disconnected' }
   | { readonly type: 'session-replaced' };
 

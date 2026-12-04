@@ -1,6 +1,8 @@
 import type { Quote, Round, Selection } from './contracts.ts';
 
 export type Notice =
+  | 'protocol-error'
+  | 'insufficient-balance'
   | 'invalid-bet'
   | 'quote-expired'
   | 'multiplier-changed'
@@ -29,7 +31,7 @@ export type GameState = CommonState & (
   | { readonly phase: 'acknowledging'; readonly round: Round; readonly presentationId: number }
   | { readonly phase: 'settled'; readonly round: Round }
   | { readonly phase: 'recovering' }
-  | { readonly phase: 'error'; readonly reason: 'operation' | 'session-replaced' | 'presentation' }
+  | { readonly phase: 'error'; readonly reason: 'operation' | 'session-replaced' | 'presentation' | 'protocol' }
 );
 
 export function initialState(): GameState {

@@ -1,3 +1,6 @@
+import { GameFailure } from './game-failure.ts';
+import { applyGameEvent } from './game-events.ts';
+import { settledState } from './settlement.ts';
 import type { Clock, CoinSide, GameEvent, GamePort, Round } from './contracts.ts';
 import { canEditSelection, canPlaceRound, initialState, validBetMinor } from './game-state.ts';
 import type { GameState } from './game-state.ts';
@@ -11,6 +14,7 @@ export class CoinFlipApplication {
   private readonly clock: Clock;
   private readonly unsubscribePort: () => void;
   private presentationSequence = 0;
+  private pendingAcknowledgment: Round | null = null;
   private disposed = false;
 
   constructor(gamePort: GamePort | null, clock: Clock) {
@@ -76,24 +80,26 @@ export class CoinFlipApplication {
     try {
       const session = await port.loadSession(operation.signal);
       if (!operation.isCurrent()) return;
-      const newSession = this.state.sessionId !== session.sessionId;
-      const base = {
-        ...this.state,
-        sessionId: session.sessionId,
-        balanceMinor: session.balanceMinor,
+      const newSession = !session.resumed || this.state.sessionId !== session.sessionId;
+      if (newSession) this.pendingAcknowledgment = null;
+      const base: GameState = {
+        ...this.state, phase: 'ready',
+        sessionId: session.sessionId, balanceMinor: session.balanceMinor,
         wins: newSession ? 0 : this.state.wins,
         losses: newSession ? 0 : this.state.losses,
-        lastSettledRound: newSession ? null : this.state.lastSettledRound,
-        notice: null,
+        lastSettledRound: newSession ? null : this.state.lastSettledRound, notice: null,
       };
       if (session.openRound !== null) {
-        this.present({ ...base, phase: 'ready' }, session.openRound);
+        this.pendingAcknowledgment = null;
+        this.present(base, session.openRound);
       } else {
-        this.update({ ...base, phase: 'ready' });
+        const acknowledged = this.pendingAcknowledgment;
+        this.pendingAcknowledgment = null;
+        this.update(acknowledged === null ? base : settledState(base, acknowledged, session.balanceMinor));
         await this.refreshQuote();
       }
-    } catch {
-      if (operation.isCurrent()) this.failOperation();
+    } catch (error: unknown) {
+      if (operation.isCurrent()) this.failOperation(error);
     }
   }
 
@@ -109,15 +115,15 @@ export class CoinFlipApplication {
       const round = await port.placeRound({ ...selection, quoteId: quote.id }, operation.signal);
       if (!operation.isCurrent()) return;
       if (round.state !== 'open' || round.betMinor !== selection.betMinor ||
-          round.pick !== selection.pick) throw new Error('Round does not match the request.');
+          round.pick !== selection.pick) throw new GameFailure('protocol', 'Round does not match the request.');
       this.present({
         ...this.state,
         quote: null,
         notice: round.multiplier === quote.multiplier ? null : 'multiplier-changed',
       }, round);
-    } catch {
+    } catch (error: unknown) {
       // The result may be unknown: reconcile instead of resending the mutation.
-      if (operation.isCurrent()) this.failOperation();
+      if (operation.isCurrent()) this.failOperation(error);
     }
   }
 
@@ -127,26 +133,17 @@ export class CoinFlipApplication {
     if (this.disposed || port === null || state.phase !== 'presenting' ||
         state.round.id !== roundId || state.presentationId !== presentationId) return;
     const operation = this.operations.begin();
+    this.pendingAcknowledgment = state.round;
     this.update({ ...state, phase: 'acknowledging' });
     try {
       const settlement = await port.acknowledgeRound(roundId, operation.signal);
       if (!operation.isCurrent()) return;
-      if (settlement.roundId !== roundId) throw new Error('Settlement round mismatch.');
-      const round: Round = Object.freeze({ ...state.round, state: 'acked' });
-      const won = round.result === round.pick;
-      this.update({
-        ...this.state,
-        phase: 'settled',
-        round,
-        lastSettledRound: round,
-        balanceMinor: settlement.balanceMinor,
-        wins: this.state.wins + (won ? 1 : 0),
-        losses: this.state.losses + (won ? 0 : 1),
-        quote: null,
-      });
+      if (settlement.roundId !== roundId) throw new GameFailure('protocol', 'Settlement round mismatch.');
+      this.pendingAcknowledgment = null;
+      this.update(settledState(this.state, state.round, settlement.balanceMinor));
       await this.refreshQuote();
-    } catch {
-      if (operation.isCurrent()) this.failOperation();
+    } catch (error: unknown) {
+      if (operation.isCurrent()) this.failOperation(error);
     }
   }
 
@@ -176,11 +173,15 @@ export class CoinFlipApplication {
       const quote = await port.getQuote(betMinor, operation.signal);
       if (!operation.isCurrent()) return;
       if (quote.betMinor !== betMinor || quote.expiresAtMs <= this.clock.now()) {
-        throw new Error('Quote does not match the current selection or has expired.');
+        throw new GameFailure('protocol', 'Quote does not match the current selection or has expired.');
       }
-      this.update({ ...this.state, quote: Object.freeze({ ...quote }), notice: null });
-    } catch {
-      if (operation.isCurrent()) this.failOperation();
+      this.update({
+        ...this.state, quote: Object.freeze({ ...quote }),
+        notice: this.state.balanceMinor !== null && betMinor > this.state.balanceMinor
+          ? 'insufficient-balance' : this.state.notice === 'multiplier-changed' ? 'multiplier-changed' : null,
+      });
+    } catch (error: unknown) {
+      if (operation.isCurrent()) this.failOperation(error);
     }
   }
 
@@ -190,6 +191,7 @@ export class CoinFlipApplication {
     this.update({
       ...state,
       phase: 'presenting',
+      selection: Object.freeze({ betMinor: round.betMinor, pick: round.pick }),
       round: Object.freeze({ ...round }),
       presentationId: this.presentationSequence,
     });
@@ -197,32 +199,21 @@ export class CoinFlipApplication {
 
   private receive(event: GameEvent): void {
     if (this.disposed) return;
-    switch (event.type) {
-      case 'balance-changed':
-        this.update({ ...this.state, balanceMinor: event.balanceMinor });
-        return;
-      case 'quote-changed':
-        if (this.state.quote?.id === event.quote.id &&
-            event.quote.betMinor === this.state.selection.betMinor) {
-          this.update({ ...this.state, quote: Object.freeze({ ...event.quote }) });
-        }
-        return;
-      case 'disconnected':
-        this.operations.cancel();
-        this.update({ ...this.state, phase: 'recovering', quote: null, notice: 'connection-lost' });
-        return;
-      case 'session-replaced':
-        this.operations.cancel();
-        this.update({
-          ...this.state, phase: 'error', reason: 'session-replaced',
-          quote: null, notice: 'session-replaced',
-        });
-        return;
+    if (event.type === 'disconnected' || event.type === 'session-replaced' || event.type === 'protocol-error') {
+      this.operations.cancel();
     }
+    const next = applyGameEvent(this.state, event);
+    if (next === this.state) return;
+    this.update(next);
+    if (event.type === 'quote-expired') void this.refreshQuote();
   }
 
-  private failOperation(): void {
-    this.update({ ...this.state, phase: 'error', reason: 'operation', quote: null, notice: 'operation-failed' });
+  private failOperation(error: unknown): void {
+    const protocol = error instanceof GameFailure && error.kind === 'protocol';
+    this.update({
+      ...this.state, phase: 'error', reason: protocol ? 'protocol' : 'operation',
+      quote: null, notice: protocol ? 'protocol-error' : 'operation-failed',
+    });
   }
 
   private update(state: GameState): void {
