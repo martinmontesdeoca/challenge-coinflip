@@ -32,11 +32,12 @@
         <div class="result-panel">
           <p class="result-kicker" data-text="result">Result</p>
           <p id="result" class="result-text" aria-live="polite">Your next story starts with a flip.</p>
-          <div class="result-details"><span>Applied <strong id="applied">—</strong></span><span>Payout <strong id="payout">—</strong></span></div>
+          <div class="result-details"><span>Applied <strong id="applied">—</strong></span><span>Payout <strong id="payout" aria-hidden="true">—</strong></span></div>
+          <span id="payout-announcement" class="sr-only" aria-live="polite" aria-atomic="true"></span>
         </div>
       </section>
       <section class="controls-panel" aria-label="Game controls">
-        <div class="balance-block"><span class="label" data-text="balance">Balance</span><strong id="balance">—</strong><span class="credits-label">DEMO CREDITS</span></div>
+        <div class="balance-block"><span class="label" data-text="balance">Balance</span><strong id="balance" aria-hidden="true">—</strong><span id="balance-confirmed" class="sr-only">—</span><span class="credits-label">DEMO CREDITS</span></div>
         <div class="stats">
           <div><span class="label" data-text="wins">Wins</span><strong id="wins">0</strong></div>
           <div><span class="label" data-text="losses">Losses</span><strong id="losses">0</strong></div>

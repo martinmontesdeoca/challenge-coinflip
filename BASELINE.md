@@ -405,3 +405,44 @@ mock with fault injection disabled.
 - The browser reported a single unsourced MutationObserver error during the
   diagnostics. The controls, observed round and performance capture
   completed. No application-source attribution or clean-console claim.
+
+## Payout count-up — 2026-12-04
+
+- Client suite passed 44/44 (31 isolated / 13 real-server). Five new tests
+  check monotonic exact completion, loss/Turbo, changing Turbo mid-count,
+  cancellation/disposal and finishing for visibility or reduced motion.
+  The real-server integration case checks that the counting identity is absent
+  before acknowledgment, then matches the settled round and exact payout.
+- All four TypeScript configurations and the production build passed.
+  Main entry index-DwXl3TIc.js, emitted 30.74 kB / 9.67 kB gzip plus chunks.
+- Chromium desktop at 1280 × 900, same production build in a local test frame,
+  isolated original mock with faults disabled. Five 25-credit Heads bets.
+  The server log recorded five place commands, five acknowledgments and one
+  corresponding result and settlement reply per round.
+- Normal victory: Heads at 1.90×, payout 47.50, balance 1,000.00 → 1,022.50.
+  At settlement the visible count started at 0.00 and reached 47.50 in 484.2 ms,
+  with 15 distinct displayed amounts (including both endpoints).
+- Normal defeat: Tails, payout 0.00 with one displayed amount, balance
+  1,022.50 → 997.50. Two Turbo defeats also displayed 0.00 immediately.
+- Turbo victory: Heads at 1.90× showed 47.50 immediately at settlement as the
+  only observed amount, with balance 947.50 → 970.00. Settlement occurred
+  471.2 ms after Flip during this local round.
+- These are round/payout observations. The phone load measurements still
+  describe the build before this change.
+
+## Payout and Balance count together — 2026-12-04
+
+- Following candidate review, replaced the payout-only counter with one timer
+  for both displays. Balance interpolates between the last displayed confirmed
+  amount and the newly confirmed balance. Debit, loss, a missing starting
+  balance, a lower final balance, Turbo and reduced motion display the confirmed
+  balance immediately.
+- Four desktop rounds, same 25-credit Heads selection against an isolated
+  supplied mock. The server log confirmed four place and four ack commands.
+  Normal loss displayed Payout 0.00 and Balance 975.00 in one step.
+  Normal win displayed 15 synchronized steps over 479.6 ms, starting from
+  Payout 0.00 and Balance 950.00 and ending at 47.50 and 997.50.
+  Turbo loss showed 0.00 and 972.50 immediately. Turbo win showed 47.50 and
+  995.00 immediately. The result and confirmed balance came from the server.
+- 46 tests passed (33 isolated / 13 real-server) with four type checks and
+  the production build. The local payout preview was refreshed to this build.

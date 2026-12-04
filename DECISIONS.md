@@ -379,8 +379,7 @@ has been no comparative timing experiment or user study.
 moves from its current angle through whole turns to the exact target face, uses
 cubic ease-out to slow the landing, and a sine-shaped lift for the toss arc.
 The earlier requesting state exposes network waiting separately. There is no
-separate anticipation hold, landing bounce, visual win celebration or payout
-count-up yet. Flip audio starts with presentation; landing plays at completion,
+separate anticipation hold, landing bounce or visual win celebration yet. Flip audio starts with presentation; landing plays at completion,
 and a short rising win cue follows only for a positive server payout. Audio
 duration never delays acknowledgment. Both themes retain normal/Turbo motion
 values while classic/soft select different pitch/gain profiles.
@@ -398,6 +397,11 @@ acks; counts/balance use the confirmed settlement. Reduced motion completes
 without repeated spins. Delta clamping prevents one long paused frame from
 advancing the entire visual sequence.
 
+The View counts a confirmed win from zero to the server payout and animates an
+increasing Balance from the previously displayed value to the new confirmed
+balance. Both use one cancellable timer. Turbo, reduced motion and loss show the
+settled values immediately. The animation has no effect on acknowledgment.
+
 **Turbo boundary:** Switching Turbo selects duration for subsequent motion steps;
 it does not select a new target or issue economic commands. The final face comes
 from the existing round even when Turbo is changed during the animation.
@@ -408,7 +412,7 @@ celebration timing has been compared. Those layout/input corrections are evidenc
 of review, not evidence for the chosen durations.
 
 **Revisit:** Compare shorter/longer normal durations and a brief anticipation/landing
-cue on a real phone; add payout count-up and verify the implemented audio without delaying or
+cue on a real phone; verify the payout timing and implemented audio without delaying or
 duplicating economic effects. Record what was actually tried before claiming a
 preferred celebration sequence.
 
@@ -449,7 +453,8 @@ client run passed 19 isolated / 12 real-server cases. The audio checkpoint adds
 seven isolated lifecycle/failure cases: 26 isolated / 12 real-server (38 total)
 pass. Parallel startup adds one integration case and extends the open-round
 reload regression: 26 isolated / 13 real-server cases (39 total). All four
-TypeScript configurations and the production build pass.
+TypeScript configurations and the production build pass. The settlement counter
+brings the total to 33 isolated and 13 real-server cases.
 This is functional evidence, not a performance measurement.
 
 **Decision:** Use controlled clocks, fault/delivery controls and a recording View
@@ -486,7 +491,7 @@ the samples and their limits.
 **Not established / why:** General low-end Android/iOS behavior, gameplay frame
 times, long-session resource stability, context restoration and a complete
 accessibility or security audit need different devices, profiling or dedicated
-scenarios. Count-up is still absent. Audio has isolated lifecycle/failure coverage;
+scenarios. The payout and Balance count-up passed desktop round checks. Audio has isolated lifecycle/failure coverage;
 physical first-tap/audibility is not independently confirmed by that coverage or
 the candidate's report that the game works on the phone. Potential win and INTERNAL
 rejection have dedicated coverage. Remaining limits are not all accepted scope

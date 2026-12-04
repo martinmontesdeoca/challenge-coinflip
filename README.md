@@ -38,6 +38,11 @@ Flip, landing and win cues use gesture-activated Web Audio, with a Sound toggle.
 Muting, interruption or unavailable audio does not block round completion. Themes
 select validated classic/soft sound profiles; no external audio download is used.
 
+The View counts a confirmed win from zero to the server payout and animates an
+increasing Balance from the previously displayed value to the new confirmed
+balance. Both use one cancellable timer. Turbo, reduced motion and loss show the
+settled values immediately. The animation has no effect on acknowledgment.
+
 This is the supplied unauthenticated demo protocol. A browser-shared player ID
 and per-tab session ID preserve the demo context; they are not production
 authentication. The run counters do not reconstruct unavailable server history.
@@ -50,7 +55,7 @@ pnpm run test:integration
 pnpm run build:client
 ```
 
-Checks cover 26 isolated tests and 13 integration cases against the actual supplied
+Checks cover 33 isolated tests and 13 integration cases against the actual supplied
 server. The integration harness uses controlled clocks and isolated fault/
 delivery controls; it is excluded from the browser bundle. Browser checks also
 exercise the connected PixiJS View. Cases include INTERNAL rejection without a

@@ -21,6 +21,7 @@ export interface CoinFlipViewModel {
   readonly appliedMultiplier: number | null;
   readonly result: CoinSide | null;
   readonly payoutMinor: number | null;
+  readonly settledRoundId: string | null;
   readonly wins: number;
   readonly losses: number;
   readonly turbo: boolean;

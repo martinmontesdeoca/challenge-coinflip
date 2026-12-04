@@ -73,6 +73,7 @@ export class CoinFlipPresenter {
       appliedMultiplier: round?.multiplier ?? null,
       result: round?.result ?? null,
       payoutMinor: round?.payoutMinor ?? null,
+      settledRoundId: state.phase === 'settled' ? state.round.id : null,
       wins: state.wins,
       losses: state.losses,
       turbo: this.turbo,

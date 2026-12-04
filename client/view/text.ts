@@ -6,6 +6,7 @@ export const copy = {
   balance: 'Balance', quote: 'Multiplier', wins: 'Wins', losses: 'Losses',
   bet: 'Your bet', side: 'Your side', heads: 'Heads', tails: 'Tails',
   potentialWin: 'Potential win (estimate)',
+  payoutLabel: 'Payout:',
   sound: 'Sound', soundUnavailable: 'Sound unavailable',
   turbo: 'Turbo', theme: 'Coin style', flip: 'Flip coin', retry: 'Reconnect',
   result: 'Result', noResult: 'Your next story starts with a flip.',

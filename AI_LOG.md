@@ -398,3 +398,39 @@ activation to settlement. The p95 browser animation callback interval was
 13.5 ms over 119 intervals. The local PC measurement uses different conditions
 from the mobile profile. Details and limitations are in PERFORMANCE.md and
 BASELINE.md.
+
+## 15. Count up the confirmed payout in the View
+
+**Request summary:** Add an animated payout from the server-confirmed value,
+test victory, defeat and Turbo, and document the result before a commit.
+
+**AI contribution:** Use the settled round identity to run a cancellable
+480 ms count-up in the DOM View. The Model still records settlement and balance
+when the server confirms them. Loss shows zero, and Turbo or reduced motion
+shows the final payout directly. The accessible announcement exposes only the
+confirmed amount.
+
+**Disposition:** Kept the short ease-out count in normal mode and the immediate
+value for fast or reduced-motion play. A quote refresh cannot restart a count.
+The intermediate values have no effect on acknowledgment, wins or balance.
+
+**Validation:** 44 tests passed, plus four TypeScript configurations and the
+production build. Five desktop rounds against the supplied mock included a
+normal win (0.00 to 47.50 in 484.2 ms), normal loss (0.00) and Turbo win
+(47.50 immediately). The server confirmed each round once. New phone loading
+measurements and audio audibility remain separate verification work.
+
+## 16. Candidate adds Balance to the payout animation
+
+**Candidate correction:** The first count animated Payout only. The candidate
+asked for Balance to count at the same time.
+
+**Change kept:** The two values use one timer. The displayed balance starts from
+the last confirmed amount shown and ends at the server's confirmed settlement
+balance. The View uses these endpoints and never derives the final balance from
+the payout. Loss, Turbo and reduced motion show the final values immediately.
+
+**Verification:** A normal desktop win showed Payout 0.00 → 47.50 and Balance
+950.00 → 997.50 in the same 15 sampled steps. The loss and Turbo cases displayed
+both final values immediately. Four rounds each settled once with the mock.
+46 tests, four TypeScript configurations and the production build passed.

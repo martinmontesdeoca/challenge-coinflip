@@ -285,6 +285,21 @@ frames drawn by PixiJS. Turbo and the Sound checkbox were exercised by keyboard;
 the timed round used normal speed. The sound engine reported ready. Audible
 output was not independently verified. See BASELINE.md for the control checks.
 
+## Payout count-up — desktop round observation
+
+A follow-up production build contained the count-up View. In the local desktop
+browser at 1280 × 900, a normal Heads win displayed 0.00 at settlement and
+reached the confirmed 47.50 payout after 484.2 ms across 15 observed amounts.
+A normal loss displayed 0.00 at settlement. A Turbo win displayed 47.50 at
+settlement with a single observed amount. The local mock confirmed all five
+tested rounds once. After the Balance follow-up, a normal win produced 15
+synchronized samples over 479.6 ms. Payout rose 0.00 → 47.50 and Balance
+950.00 → 997.50. A Turbo win showed 47.50 and 995.00 in a single update.
+These values describe View timing. The Model keeps the confirmed settlement
+balance. For the count-up build, Vite reported 30.74 kB raw and 9.67 kB gzip
+for the main entry. The full initial HTTP transfer includes additional chunks
+and resources.
+
 ## Remaining performance verification
 
 Mobile Normal/Turbo frame-time percentiles, desktop Turbo frame timing,

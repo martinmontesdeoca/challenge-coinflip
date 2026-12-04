@@ -2,6 +2,8 @@ import type { CoinFlipViewModel, ViewIntent } from '../presenter/coin-flip-view.
 import { copy, isCopyKey, noticeCopy, phaseCopy } from './text.ts';
 import type { CoinTheme } from './theme.ts';
 import type { AudioState } from './game-audio.ts';
+import { runtimeScheduler } from '../runtime/scheduler.ts';
+import { SettlementCounter } from './settlement-counter.ts';
 
 export function requiredElement<T extends Element>(
   root: ParentNode, selector: string, type: { new(): T },
@@ -21,6 +23,11 @@ export class DomControls {
   private readonly sound: HTMLInputElement;
   private readonly flip: HTMLButtonElement;
   private readonly retry: HTMLButtonElement;
+  private readonly payout: HTMLElement;
+  private readonly payoutAnnouncement: HTMLElement;
+  private readonly balance: HTMLElement;
+  private readonly confirmedBalance: HTMLElement;
+  private readonly settlementCounter: SettlementCounter;
   private readonly numbers = new Intl.NumberFormat('en-US', {
     minimumFractionDigits: 2, maximumFractionDigits: 2,
   });
@@ -43,6 +50,17 @@ export class DomControls {
     this.theme = requiredElement(root, '#theme', HTMLSelectElement);
     this.flip = requiredElement(root, '#flip', HTMLButtonElement);
     this.retry = requiredElement(root, '#retry', HTMLButtonElement);
+    this.payout = requiredElement(root, '#payout', HTMLElement);
+    this.payoutAnnouncement = requiredElement(root, '#payout-announcement', HTMLElement);
+    this.balance = requiredElement(root, '#balance', HTMLElement);
+    this.confirmedBalance = requiredElement(root, '#balance-confirmed', HTMLElement);
+    this.settlementCounter = new SettlementCounter(
+      { after: runtimeScheduler.after, now: () => performance.now() },
+      ({ payoutMinor, balanceMinor }) => {
+        this.writeAmount(this.payout, payoutMinor);
+        this.writeAmount(this.balance, balanceMinor);
+      },
+    );
     for (const element of root.querySelectorAll<HTMLElement>('[data-text]')) {
       const key = element.dataset.text;
       if (key !== undefined && isCopyKey(key)) element.textContent = copy[key];
@@ -68,7 +86,7 @@ export class DomControls {
     }, { signal: this.events.signal });
   }
 
-  render(model: CoinFlipViewModel): void {
+  render(model: CoinFlipViewModel, animateSettlement: boolean): void {
     this.model = model;
     if (document.activeElement !== this.bet) this.bet.value = String(model.betMinor / 100);
     this.bet.disabled = !model.canEdit;
@@ -80,7 +98,7 @@ export class DomControls {
     this.retry.hidden = !model.canRetry;
     this.setText('#connection', phaseCopy[model.phase]);
     this.root.dataset.phase = model.phase;
-    this.setText('#balance', model.balanceMinor === null ? '—' : this.numbers.format(model.balanceMinor / 100));
+    this.writeAmount(this.confirmedBalance, model.balanceMinor);
     this.setText('#multiplier', model.quotedMultiplier === null ? '—' : model.quotedMultiplier.toFixed(2) + '×');
     this.setText('#potential-win', model.potentialWinMinor === null
       ? '—' : this.numbers.format(model.potentialWinMinor / 100));
@@ -92,8 +110,16 @@ export class DomControls {
     }
     const completed = model.phase === 'settled';
     this.setText('#result', completed && model.result !== null ? copy[model.result] : copy.noResult);
-    this.setText('#payout', completed && model.payoutMinor !== null
-      ? this.numbers.format(model.payoutMinor / 100) : '—');
+    this.settlementCounter.show({
+      roundId: model.settledRoundId,
+      payoutMinor: completed ? model.payoutMinor : null,
+      balanceMinor: model.balanceMinor,
+    }, animateSettlement);
+    const confirmedPayout = completed && model.payoutMinor !== null
+      ? copy.payoutLabel + ' ' + this.numbers.format(model.payoutMinor / 100) : '';
+    if (this.payoutAnnouncement.textContent !== confirmedPayout) {
+      this.payoutAnnouncement.textContent = confirmedPayout;
+    }
     this.setText('#applied', completed && model.appliedMultiplier !== null
       ? model.appliedMultiplier.toFixed(2) + '×' : '—');
     this.setText('#notice', model.notice !== null ? noticeCopy[model.notice]
@@ -109,7 +135,17 @@ export class DomControls {
     this.setText('#sound-label', state.mode === 'unavailable' ? copy.soundUnavailable : copy.sound);
   }
 
-  dispose(): void { this.events.abort(); }
+  finishSettlement(): void { this.settlementCounter.finish(); }
+
+  dispose(): void {
+    this.events.abort();
+    this.settlementCounter.dispose();
+  }
+
+  private writeAmount(element: HTMLElement, valueMinor: number | null): void {
+    const text = valueMinor === null ? '—' : this.numbers.format(valueMinor / 100);
+    if (element.textContent !== text) element.textContent = text;
+  }
 
   private setText(selector: string, text: string): void {
     requiredElement(this.root, selector, HTMLElement).textContent = text;

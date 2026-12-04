@@ -22,7 +22,7 @@ absence is not a decision to omit them from the final submission.
 
 | Requirement | Current state | Impact / next verification |
 | --- | --- | --- |
-| Payout count-up and win/loss feel | The server payout appears directly after settlement; there is no count-up or distinct celebration sequence. | Add presentation-only interpolation; it must not calculate/credit an authoritative payout or duplicate completion. |
+| Physical-phone payout presentation | Desktop round checks cover simultaneous payout and Balance count-up. | Verify the settlement display on a physical phone. |
 | Mobile audio verification | Gesture-activated flip/landing/win, mute and failure/pause handling are implemented with original procedural cues. | Complete physical first-tap/audibility checks; controller tests alone do not prove audible output on every browser. |
 | First interactive within 3 seconds on the specified mobile network | The light-entry build met the target on 3 of 3 reloads with faults disabled and 3 of 3 with faults enabled. | Three timed reloads with faults enabled included one delayed quote. More samples under consecutive delays and on additional devices are needed for a broader claim. See PERFORMANCE.md. |
 
@@ -88,7 +88,7 @@ change is not evidence that the dependency is safe or that the audit is clean.
 - INTERNAL rejection now has a dedicated real-server case: recoverable state,
   unchanged confirmed balance, no invented round/count and no automatic bet resend.
 
-Current evidence is 26 isolated / 13 real-server cases, independent type checks and a production build. The browser functional check used the available 494x893
+Current evidence is 33 isolated / 13 real-server cases, independent type checks and a production build. The browser functional check used the available 494x893
 viewport; it is not a new 390x844 run. The later connected-phone functional
 confirmation and later quantitative loading measurements are recorded separately
 above and in PERFORMANCE.md. No security audit has been added. Earlier milestones in BASELINE remain

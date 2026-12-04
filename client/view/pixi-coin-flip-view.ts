@@ -81,7 +81,7 @@ export class PixiCoinFlipView implements CoinFlipView {
   render(model: CoinFlipViewModel): void {
     if (this.disposed) return;
     this.model = model;
-    this.controls.render(model);
+    this.controls.render(model, !model.turbo && !this.motionPreference.matches && !document.hidden);
     if (['disconnected', 'connecting', 'recovering', 'error'].includes(model.phase)) this.audio.stop();
     this.configureMotion();
   }
@@ -132,6 +132,7 @@ export class PixiCoinFlipView implements CoinFlipView {
   private configureMotion(): void {
     this.scene.configure(this.model?.turbo ?? false, this.motionPreference.matches, !document.hidden);
     this.audio.setVisible(!document.hidden);
+    if (document.hidden || this.motionPreference.matches) this.controls.finishSettlement();
   }
 
   private emit(intent: ViewIntent): void {

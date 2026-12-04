@@ -96,10 +96,13 @@ test('real mock: quote/place/present/ack with duplicated replies settles exactly
   const shown = await presenting(client.model);
   assert.equal(view.presentations.length, 1);
   assert.equal(view.presentations[0]?.result, shown.round.result);
+  assert.equal(view.latest().settledRoundId, null);
   view.emit({ type: 'presentation-finished', roundId: shown.round.id, presentationId: shown.presentationId });
   view.emit({ type: 'presentation-finished', roundId: shown.round.id, presentationId: shown.presentationId });
   const settled = await waitState(client.model, state => state.phase === 'settled' && state.quote !== null);
   assert.equal(settled.balanceMinor, 99_000 + shown.round.payoutMinor);
+  assert.equal(view.latest().settledRoundId, shown.round.id);
+  assert.equal(view.latest().payoutMinor, shown.round.payoutMinor);
   assert.equal(settled.wins + settled.losses, 1);
   assert.equal(server.count('place_round'), 1);
   assert.equal(server.count('ack_round'), 1);
