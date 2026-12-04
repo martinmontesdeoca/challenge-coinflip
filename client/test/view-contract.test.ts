@@ -14,6 +14,7 @@ test('both visual themes satisfy the same versioned texture contract', () => {
   const solar = parseTheme(manifest('solar'), ids);
   const jade = parseTheme(manifest('jade'), ids);
   assert.notEqual(solar.textures.heads, jade.textures.heads);
+  assert.notEqual(solar.soundProfile, jade.soundProfile);
   assert.equal(solar.coinDiameter, jade.coinDiameter);
   assert.equal(solar.durationMs, jade.durationMs);
   assert.equal(Object.isFrozen(solar.textures), true);
@@ -25,6 +26,7 @@ test('incompatible themes and arbitrary asset URLs are rejected', () => {
     null, [], { ...valid, version: 2 }, { ...valid, durationMs: NaN },
     { ...valid, turboDurationMs: 8000 }, { ...valid, coinDiameter: 0 },
     { ...valid, accent: 'url(javascript:invalid)' },
+    { ...valid, soundProfile: 'https://invalid.example/sound.js' },
     { ...valid, textures: { heads: 'https://invalid.example/coin.svg', tails: 'solar-tails' } },
     { ...valid, textures: { heads: '../coin.svg', tails: 'solar-tails' } },
   ]) assert.throws(() => parseTheme(invalid, ids));

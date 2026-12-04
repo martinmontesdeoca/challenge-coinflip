@@ -2,14 +2,26 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import { MockGamePort } from '../adapters/mock-game-port.ts';
+import type { StartupMilestone } from '../adapters/mock-game-port.ts';
 import { nativeSocket } from '../adapters/socket.ts';
 import type { SocketFactory, SocketHandle } from '../adapters/socket.ts';
-import { createCoinFlipClient } from '../composition.ts';
+import { createCoinFlipRuntime } from '../composition.ts';
 import { RecordingView } from '../test/recording-view.ts';
 import { ManualScheduler } from '../test/manual-scheduler.ts';
 import { MockHarness, waitState } from './mock-harness.ts';
 
-function setup(t: TestContext, server: MockHarness, options: { dropAck?: boolean; userId?: string; sessionId?: string | null; heartbeatMs?: number; dropQuoteChanges?: boolean; onMessage?: (type: string) => void } = {}) {
+interface SetupOptions {
+  readonly dropAck?: boolean;
+  readonly userId?: string;
+  readonly sessionId?: string | null;
+  readonly heartbeatMs?: number;
+  readonly dropQuoteChanges?: boolean;
+  readonly onMessage?: (type: string) => void;
+  readonly attachLater?: boolean;
+  readonly onStartupMilestone?: (milestone: StartupMilestone) => void;
+}
+
+function setup(t: TestContext, server: MockHarness, options: SetupOptions = {}) {
   const scheduler = new ManualScheduler(server.epochMs);
   const sockets: SocketHandle[] = [];
   let dropAck = options.dropAck ?? false;
@@ -38,10 +50,12 @@ function setup(t: TestContext, server: MockHarness, options: { dropAck?: boolean
   const port = new MockGamePort({
     endpoint: server.url, userId: options.userId ?? 'integration-player', sessionId: options.sessionId ?? null,
     scheduler, socketFactory: factory, heartbeatMs: options.heartbeatMs ?? 1_000_000,
+    ...(options.onStartupMilestone === undefined ? {} : { onStartupMilestone: options.onStartupMilestone }),
   });
   const view = new RecordingView();
-  const client = createCoinFlipClient({ view, gamePort: port, scheduler, recoveryJitterMs: () => 0 });
+  const client = createCoinFlipRuntime({ gamePort: port, scheduler, recoveryJitterMs: () => 0 });
   t.after(() => client.dispose());
+  if (!options.attachLater) client.attachView(view);
   return { client, view, scheduler, sockets, port };
 }
 
@@ -50,6 +64,25 @@ async function presenting(model: ReturnType<typeof setup>['client']['model']) {
   if (state.phase !== 'presenting') throw new Error('Expected presenting state.');
   return state;
 }
+
+test('real mock: a quote can arrive before the View attaches', { timeout: 10000 }, async t => {
+  const server = await MockHarness.start(t);
+  const milestones: string[] = [];
+  const { client, view } = setup(t, server, {
+    attachLater: true, onStartupMilestone: milestone => milestones.push(milestone),
+  });
+
+  await client.model.connect();
+  assert.deepEqual(milestones, ['socket-open', 'session-ready', 'quote-ready']);
+  assert.equal(server.count('place_round'), 0);
+  client.attachView(view);
+  assert.equal(view.latest().canFlip, true);
+  assert.equal(view.latest().potentialWinMinor, 1950);
+
+  client.model.setBetMinor(2500);
+  await waitState(client.model, state => state.quote?.betMinor === 2500);
+  assert.equal(milestones.length, 3);
+});
 
 test('real mock: quote/place/present/ack with duplicated replies settles exactly once', { timeout: 10000 }, async t => {
   const server = await MockHarness.start(t, { duplicate: true });
@@ -221,11 +254,16 @@ test('real mock: a fresh MVP restores bet and pick from the resumed open round',
   const open = await presenting(original.client.model);
   const sessionId = open.sessionId;
   original.client.dispose();
-  const fresh = setup(t, server, { sessionId });
+  const fresh = setup(t, server, { sessionId, attachLater: true });
   await fresh.client.model.connect();
   const restored = await presenting(fresh.client.model);
   assert.equal(restored.round.id, open.round.id);
   assert.deepEqual(restored.selection, { betMinor: 2500, pick: 'tails' });
+  assert.equal(server.count('ack_round'), 0);
+  fresh.client.attachView(fresh.view);
+  assert.equal(fresh.view.presentations.length, 1);
+  assert.equal(fresh.view.presentations[0]?.roundId, restored.round.id);
+  assert.equal(fresh.view.latest().canFlip, false);
   fresh.view.emit({ type: 'presentation-finished', roundId: restored.round.id, presentationId: restored.presentationId });
   await waitState(fresh.client.model, state => state.phase === 'settled' && state.quote !== null);
   assert.equal(server.count('place_round'), 1);

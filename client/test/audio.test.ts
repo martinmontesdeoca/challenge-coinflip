@@ -1,0 +1,148 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import type { AudioCue, SoundProfile } from '../view/audio-cues.ts';
+import { GameAudio } from '../view/game-audio.ts';
+import type { AudioOutput, AudioState } from '../view/game-audio.ts';
+
+class TestAudioOutput implements AudioOutput {
+  readonly played: AudioCue[] = [];
+  resumes = 0;
+  stops = 0;
+  suspends = 0;
+  disposals = 0;
+  profile: SoundProfile = 'classic';
+  resumeResult: Promise<void> = Promise.resolve();
+  failPlay = false;
+  resume(): Promise<void> { this.resumes += 1; return this.resumeResult; }
+  play(cue: AudioCue): void {
+    if (this.failPlay) throw new Error('Synthetic output failure.');
+    this.played.push(cue);
+  }
+  stop(): void { this.stops += 1; }
+  suspend(): Promise<void> { this.suspends += 1; return Promise.resolve(); }
+  setProfile(profile: SoundProfile): void { this.profile = profile; }
+  dispose(): Promise<void> { this.disposals += 1; return Promise.resolve(); }
+}
+
+function setup() {
+  const output = new TestAudioOutput();
+  const states: AudioState[] = [];
+  const failures: unknown[] = [];
+  const audio = new GameAudio(output, state => states.push(state), error => failures.push(error));
+  return { output, states, failures, audio };
+}
+
+function deferred() {
+  let resolve: () => void = () => {};
+  const promise = new Promise<void>(done => { resolve = done; });
+  return { promise, resolve };
+}
+
+test('audio stays locked until gesture activation and only queues one cue while unlocking', async () => {
+  const { audio, output } = setup();
+  const activation = deferred();
+  output.resumeResult = activation.promise;
+  audio.play('flip');
+  assert.equal(output.resumes, 0);
+  assert.deepEqual(output.played, []);
+  audio.unlock();
+  audio.unlock();
+  audio.play('flip');
+  audio.play('land');
+  assert.equal(output.resumes, 1);
+  activation.resolve();
+  await activation.promise;
+  assert.deepEqual(output.played, ['land']);
+  audio.dispose();
+});
+
+test('audio completion keeps landing/win after normal scene cleanup and rejects stale identities', async () => {
+  const { audio, output } = setup();
+  audio.unlock();
+  await output.resumeResult;
+  audio.beginPresentation('round:1');
+  assert.equal(audio.finishPresentation('round:1', true), true);
+  const stops = output.stops;
+  audio.cancelPresentation();
+  assert.equal(output.stops, stops);
+  assert.equal(audio.finishPresentation('round:1', true), false);
+  audio.beginPresentation('round:2');
+  assert.equal(audio.finishPresentation('round:1', true), false);
+  assert.equal(audio.finishPresentation('round:2', false), true);
+  assert.deepEqual(output.played, ['flip', 'land', 'win', 'flip', 'land']);
+  audio.dispose();
+});
+
+test('muting and backgrounding stop audio without blocking the current presentation completion', async () => {
+  const { audio, output } = setup();
+  audio.unlock();
+  await output.resumeResult;
+  audio.beginPresentation('muted');
+  audio.setEnabled(false);
+  assert.equal(audio.finishPresentation('muted', true), true);
+  assert.deepEqual(output.played, ['flip']);
+  audio.setEnabled(true);
+  await output.resumeResult;
+  audio.beginPresentation('hidden');
+  audio.setVisible(false);
+  assert.equal(audio.finishPresentation('hidden', true), true);
+  assert.deepEqual(output.played, ['flip', 'flip']);
+  assert.equal(output.suspends, 2);
+  audio.setVisible(true);
+  audio.play('land');
+  assert.deepEqual(output.played, ['flip', 'flip']);
+  audio.unlock();
+  await output.resumeResult;
+  audio.play('land');
+  assert.deepEqual(output.played, ['flip', 'flip', 'land']);
+  audio.dispose();
+});
+
+test('failed audio output does not block completion or keep retrying a broken backend', async () => {
+  const { audio, output, failures, states } = setup();
+  audio.unlock();
+  await output.resumeResult;
+  output.failPlay = true;
+  assert.doesNotThrow(() => audio.beginPresentation('failed'));
+  assert.equal(audio.finishPresentation('failed', true), true);
+  assert.equal(states.at(-1)?.mode, 'unavailable');
+  assert.equal(failures.length, 1);
+  audio.unlock();
+  assert.equal(output.resumes, 1);
+  audio.dispose();
+});
+
+test('failed activation is reported without unhandled rejection or invented playback', async () => {
+  const { audio, output, failures, states } = setup();
+  output.resumeResult = Promise.reject(new Error('Activation denied.'));
+  audio.unlock();
+  await output.resumeResult.catch(() => {});
+  assert.equal(states.at(-1)?.mode, 'unavailable');
+  assert.equal(failures.length, 1);
+  assert.deepEqual(output.played, []);
+  audio.dispose();
+});
+
+test('disposal cancels a pending unlock and closes the owned output once', async () => {
+  const { audio, output, failures } = setup();
+  const activation = deferred();
+  output.resumeResult = activation.promise;
+  audio.unlock();
+  audio.play('win');
+  audio.dispose();
+  audio.dispose();
+  activation.resolve();
+  await activation.promise;
+  assert.equal(output.disposals, 1);
+  assert.equal(output.resumes, 1);
+  assert.equal(failures.length, 0);
+  assert.deepEqual(output.played, []);
+});
+
+test('changing a sound profile stops old voices while retaining explicit ownership', () => {
+  const { audio, output } = setup();
+  audio.setProfile('soft');
+  assert.equal(output.profile, 'soft');
+  assert.equal(output.stops, 1);
+  audio.dispose();
+});
