@@ -58,8 +58,10 @@ Project-local pnpm-workspace.yaml selects the hoisted dependency layout for
 Windows. Vite 8.4.1 serves/builds; independent tsc configurations check client,
 Node tests and tool configuration.
 
-See ARCHITECTURE.md, DECISIONS.md, AI_LOG.md, BASELINE.md and client/assets/README.md
-for boundaries, reasoning, validation and the texture contract.
+See ARCHITECTURE.md, DECISIONS.md, AI_LOG.md, BASELINE.md, KNOWN_GAPS.md and
+client/assets/README.md for boundaries, reasoning, validation and the texture contract.
+KNOWN_GAPS distinguishes incomplete requirements from existing implementation
+boundaries. PERFORMANCE.md is reserved for the final measurement step.
 
 ## What this is
 

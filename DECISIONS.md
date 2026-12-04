@@ -2,7 +2,10 @@
 
 These entries describe the current implementation and the candidate's decisions.
 The MVP foundation and concrete PixiJS View are implemented as separate changes.
-The supplied mock is now connected through GamePort, with isolated and real-server integration evidence.
+The supplied mock is now connected through GamePort, with isolated and real-server
+integration evidence. Entries distinguish implemented choices from retrospective
+rationale, unverified expectations and future design proposals. This document is
+not a claim that the challenge is complete; KNOWN_GAPS.md records the current limits.
 
 ## D01 — Keep the supplied mock as the integration authority
 
@@ -48,6 +51,17 @@ reconstructed. Controlled integration cases validate the implemented paths.
 permit safe retry policies. Mock user/session identifiers are not production
 authentication.
 
+**Player feedback and timing:** A slow reply keeps the client in its waiting state;
+6 seconds without the expected reply is treated as uncertainty, not proof of a
+failed bet. INTERNAL produces a recoverable operation notice; connection loss
+shows interruption/recovery. Operation failures allow bounded reconnect/manual
+retry, and a new welcome determines what can safely happen next. A timeout cannot
+distinguish a lost response from one that will arrive late; request identity and
+connection generations prevent a late response from settling another operation.
+The supplied 2-second fault delay fits inside the timeout, but that margin has
+not been tuned against measured mobile networks. There is no dedicated real-server
+INTERNAL-error regression in the current ten-case client integration suite.
+
 ## D03 — Select PixiJS for the View, without an unmeasured performance claim
 
 **Status:** Selected by the candidate and implemented in the concrete View
@@ -55,6 +69,9 @@ using pinned PixiJS 8.23.0. Vite 8.4.1 serves/builds the TypeScript browser entr
 
 **Decision:** Use PixiJS with TypeScript for the game scene and semantic DOM
 controls for critical interactions. Keep the renderer behind CoinFlipView.
+TypeScript matches the starter, makes snapshot/command contracts explicit and
+allows independent strict checks across browser and Node tests. Its static types
+do not validate network JSON; D07 owns that runtime boundary.
 
 **Options:** DOM/CSS, PixiJS or a 3D renderer. The AI initially recommended
 DOM/CSS for the coin; the candidate chose PixiJS instead for the reasons below.
@@ -82,6 +99,16 @@ new game rules.
 
 **Revisit:** Measure the first concrete View and validate its resource lifecycle
 and animation behavior before making performance or mobile-compatibility claims.
+
+**Low-end Android expectation:** One coin, a shared scene clock, no full-screen
+filters/particle system, a 60 FPS cap and paused idle/hidden rendering keep scene
+work bounded. The initial DPR cap of 2 limits pixel density, but antialiasing,
+texture upload, JavaScript startup and WebGL capability can still be costly.
+These are design expectations, not phone measurements. DOM/CSS would avoid much
+of the renderer download/resource setup for this small game. Cold-load, frame-time
+and context-loss checks on an actual low-end Android phone must decide whether
+to lower resolution, defer a theme or reconsider the rendering cost. No WebGPU,
+canvas fallback or real-device compatibility result is claimed.
 
 ## D04 — Model–View–Presenter with a passive View
 
@@ -114,6 +141,19 @@ Turbo isolation and disposal without a DOM, PixiJS or network. The concrete
 scene also swaps Solar/Jade assets in browser checks without changing those
 layers. Real-server integration is now demonstrated; no second renderer is claimed.
 
+**Reuse boundary:** CoinSide, CoinFlipApplication, the bet/pick/quote/round contracts,
+CoinFlipPresenter, coin motion, face textures and the /games/coinflip mapping are
+game-specific. Scheduler, cancellation/version ownership, correlation and bounded
+connection mechanics are candidates for reuse. RpcSocket currently imports the
+coin-flip decoder, so it is not an independent generic transport package yet.
+A second game needs its own state machine, protocol mapping, Presenter/View and
+assets. Preserve the same composition/testing pattern; extract a decoder-injected
+transport only when both games establish the common contract. Swapping a theme
+changes compatible visuals, not mechanics.
+
+**Revisit:** Implement a second game before extracting common packages; compare
+its recovery/lifecycle needs to avoid encoding coin-flip rules as a framework.
+
 ## D05 — Keep theme data visual and texture ownership explicit
 
 **Status:** Implemented and checked with two manifests and browser theme switching.
@@ -132,6 +172,17 @@ explicit. The manifest never controls game economics or executes scripts.
 **Tradeoff:** Four small SVG faces are loaded at startup for synchronous theme
 switching. This is a simple resource policy, not evidence of meeting the
 three-second network target. New IDs need explicit catalog registration.
+
+**Before interaction:** Vite loads the entry/modules and theme configuration;
+CoinTextures then loads the four catalog faces before scene creation. The startup
+bar reports texture-count progress over 80% and scene completion over the remainder.
+It is not a byte-weighted progress report for JavaScript download, nor confirmation
+that the session/quote is ready. Boot then connects; play remains gated by Model
+state. No external font, audio or optional scene is loaded by this implementation.
+
+**Revisit:** Measure the complete cold-load dependency graph before choosing
+lazy loading. Loading only the selected theme would reduce upfront work at the
+cost of asynchronous theme switching and additional failure handling.
 
 ## D06 — One elapsed-time ticker, with semantic controls outside canvas
 
@@ -154,6 +205,10 @@ not enable a command for an amount different from the Model's selection.
 Browser review found and corrected draft synchronization: input events update
 the Model; invalid drafts block play and restore the last valid amount on blur.
 
+**Revisit:** Check native control focus/live announcements with assistive technology
+and check pause/resume on physical devices. Current keyboard/viewport checks do
+not establish a full accessibility or mobile-lifecycle audit.
+
 ## D07 — Validate/correlate WebSocket data in the GamePort adapter
 
 **Status:** Implemented and exercised against the unchanged supplied server.
@@ -162,6 +217,10 @@ the Model; invalid drafts block play and restore the last valid amount on blur.
 and integer minor units. RpcSocket correlates unique request IDs and expected
 reply types, removes completed/aborted entries, ignores unmatched duplicates/
 replays and bounds frames, pending requests and timeouts.
+
+**Options:** Consume unchecked messages in the View, use a broad message bus, or
+validate/correlate messages in the small GamePort adapter. The adapter keeps the
+existing MVP boundary and avoids introducing a second authority for round data.
 
 **Why:** The renderer must not know WebSocket details or trust unvalidated JSON.
 Request IDs identify replies; they do not provide server-side idempotency.
@@ -180,6 +239,10 @@ heartbeat, quote expiry/pushes and a missed push with a different applied
 multiplier. Protocol unit tests reject malformed/oversized frames and amounts
 with unsupported precision. The browser has no test result-forcing controls.
 
+**Revisit:** Tune limits using observed mobile latency and payload sizes. Extract
+protocol-independent RPC only after a second real contract needs it; review
+forward compatibility before accepting new message types or error codes.
+
 ## D08 — Resume the demo session and bound reconnection
 
 **Status:** Implemented; drop, reload, lost-ack and replacement cases pass.
@@ -190,6 +253,11 @@ round with its server bet/pick and a new presentation identity. Stop automatic
 recovery after three retries (500/1000/2000 ms plus up to 150 ms jitter);
 permit explicit retry. A replaced
 connection is terminal and must not compete with the new tab.
+
+**Options:** Forget the session on reload, persist authoritative-looking local
+round/balance state, or retain only demo identifiers and reconstruct from welcome.
+Unlimited reconnects were considered as a policy alternative, not implemented;
+bounded recovery gives interruption and manual retry an explicit stopping point.
 
 **Why:** The mock allows one active connection per player and retains sessions
 in process. Reconciliation avoids another debit or duplicate acknowledgment.
@@ -205,3 +273,212 @@ not unavailable historical server totals.
 **Correction:** A fresh Model initially kept its default selection during open
 round recovery. A real-server regression failed for a 25-credit Tails round;
 Model.present now takes both fields from the confirmed round. The case passes.
+
+**Revisit:** A production session must use authenticated identity rather than these
+browser-controlled identifiers. Durable round lookup and explicit server command
+idempotency would remove assumptions the demo cannot guarantee.
+
+## D09 — Grow shared infrastructure from a second game, not a speculative engine
+
+**Status:** Design response to the twenty-games/two-years/five-person scenario;
+no multi-game framework or team workflow is implemented by this demo.
+
+**Decision:** Retain TypeScript/PixiJS as a starting point while measuring the
+first game's mobile cost. Grow a small shared runtime around lifecycle, transport,
+asset ownership and accessible controls; keep each game's rules/state/presentation
+in a separate module. Make contract and asset versions explicit.
+
+**Options:** Duplicate every game, design a universal engine now, or extract
+stable capabilities as a second game reveals real overlap. The third approach
+limits both divergence and abstractions that only fit a coin flip.
+
+**Why:** Five people need clear ownership and reviewable contracts more than a
+large internal framework. Proposed ownership is one rotating shared-runtime
+maintainer with game-focused contributors and cross-review, not isolated teams
+per layer. Shared type/contract tests, CI checks, documented asset exports and
+repeatable device budgets would make changes across twenty games reviewable.
+Reusable packages should have compatibility/versioning rules so one game can
+upgrade without forcing all games to change simultaneously.
+
+**Tradeoff:** Extraction costs arrive during the second game and initially leave
+some duplication. PixiJS does not by itself solve delivery, coordination or new
+mechanics. A mobile benchmark could justify lighter rendering for a simple game.
+
+**Revisit:** Build a second mechanic, measure maintenance/startup costs and use
+actual shared changes to choose package boundaries before standardizing further.
+
+## D10 — Treat the browser and demo identity as untrusted
+
+**Status:** Production design analysis; authentication, a durable financial ledger
+and a hardened deployment are not implemented in the supplied demo.
+
+**Decision:** Keep economic authority on the server. Before real-money use, the
+backend must authenticate the player, authorize session/round access, validate
+commands and enforce atomic debit/result/credit with durable records, idempotency
+and reconciliation. A caller-supplied userId must not establish identity.
+
+**Options:** Trust the URL/local storage or hidden UI, add obfuscation, or enforce
+identity and economic invariants at the server boundary. Only the last option
+can protect an account controlled through a modified client.
+
+**DevTools model:** A user can change DOM balance/result text, modify browser
+state, change userId/sessionId, send crafted/repeated place/ack messages and bypass
+disabled buttons. Local text changes do not change the server ledger. The mock
+checks bets, quote/round state and one open round; the client also gates commands,
+checks presentation identity and ignores duplicate replies. Those client checks
+improve normal behavior but cannot constrain a malicious client. In particular,
+changing identifiers can impersonate or replace a demo session: the current mock
+does not stop that attack and must not be used for real money.
+
+**Client/deployment work:** Use HTTPS/WSS, handle session expiry and remove reliance
+on URL identity and JavaScript-readable demo session storage. Prefer server-managed
+HttpOnly/Secure/SameSite cookies when the integration permits; validate WebSocket
+Origin and authorization at the backend. Add appropriate deployed CSP and restrict
+asset/connect origins; client error messages/logs must not reveal credentials.
+These are proposed changes, not protections verified in this checkpoint.
+
+**Why / tradeoff:** A validator can reject malformed data but cannot prove who
+sent a command. Production security needs backend and deployment changes as well
+as client handling, and goes beyond replacing the renderer or adding TLS alone.
+The starter's existing ws advisory remains recorded in BASELINE/KNOWN_GAPS.
+
+**Revisit:** Agree an authenticated protocol and threat model with backend owners;
+review session replacement, replay, concurrent commands and expired credentials
+against that implementation before making a real-money readiness claim.
+
+**References:** [OWASP WebSocket Security](https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html)
+and [OWASP Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).
+
+## D11 — Keep visual timing separate from request and settlement timing
+
+**Status:** The implemented baseline is 1600 ms normal / 450 ms Turbo for both
+themes. The following rationale describes that baseline retrospectively; there
+has been no comparative timing experiment or user study.
+
+**Decision:** Start the visual flip only after a confirmed result. CoinMotion
+moves from its current angle through whole turns to the exact target face, uses
+cubic ease-out to slow the landing, and a sine-shaped lift for the toss arc.
+The earlier requesting state exposes network waiting separately. There is no
+separate anticipation hold, landing bounce, win celebration or payout count-up yet.
+
+**Options:** A fixed frame-count animation, renderer-independent elapsed-time
+motion, or a richer multi-stage anticipation/landing/celebration sequence. The
+elapsed-time baseline was implemented; the richer sequence was not tried and
+must not be described as a rejected prototype.
+
+**Why:** 1.6 seconds provides a readable toss/slowdown; 450 ms provides a shorter
+version of the same presentation. These are initial tuning values, not measured
+preferences. Starting after confirmation avoids implying an outcome while its
+request is uncertain. Completion reports round/presentation IDs before the Model
+acks; counts/balance use the confirmed settlement. Reduced motion completes
+without repeated spins. Delta clamping prevents one long paused frame from
+advancing the entire visual sequence.
+
+**Turbo boundary:** Switching Turbo selects duration for subsequent motion steps;
+it does not select a new target or issue economic commands. The final face comes
+from the existing round even when Turbo is changed during the animation.
+
+**Tried/corrected:** Browser review found excessive portrait scrolling and bet
+input synchronization problems; those were corrected. No alternative landing or
+celebration timing has been compared. Those layout/input corrections are evidence
+of review, not evidence for the chosen durations.
+
+**Revisit:** Compare shorter/longer normal durations and a brief anticipation/landing
+cue on a real phone; add the required payout count-up/audio without delaying or
+duplicating economic effects. Record what was actually tried before claiming a
+preferred celebration sequence.
+
+## D12 — Correct AI output using observable regressions
+
+**Status:** Two implementation corrections are recorded with evidence in AI_LOG;
+no hypothetical rejection is counted as a completed review.
+
+**Decision:** Keep the AI's useful structure but correct behavior that contradicts
+the UI/state contract. A compiling output is insufficient evidence.
+
+**Options:** Accept generated code as-is, rewrite without evidence, or reproduce
+the behavior and make a targeted correction. The third path was used.
+
+**Case 1 — invalid bet feedback:** The initial selection guard returned early
+when a valid value equaled the last accepted amount, retaining an invalid-bet
+notice. That behavior was rejected: restoring the accepted value must clear that
+notice without an unnecessary quote request. The isolated input test covers the
+boundary and passes; it does not prove a network round.
+
+**Case 2 — reload selection:** The initial recovery presented the server's open
+round while leaving default 10/Heads in the controls. A fresh-Model integration
+regression expected 25/Tails and failed with those defaults. Model.present now
+restores the confirmed bet/pick; the regression and full ten-case suite pass.
+
+**Why:** Both corrections have an observable before/after condition and a narrow
+fix. The separate choice of PixiJS over the AI's DOM/CSS recommendation is in D03;
+it is a candidate tradeoff, not a performance experiment.
+
+**Revisit:** Extend review to full browser flows and assistive technology. Unit and
+transport integration tests cannot detect every visual/focus problem.
+
+## D13 — Test protocol/state risk first and name uncovered behavior
+
+**Status:** Historical executed evidence: 16 isolated tests, 10 client integration
+cases against the unchanged real mock, client/original type checks and production
+build passed at the integration checkpoint. This documentation update did not
+rerun application tests or produce additional measurement results.
+
+**Decision:** Use controlled clocks, fault/delivery controls and a recording View
+for state/protocol assertions; use browser smoke checks for actual Pixi playback.
+
+**Options:** Test only the happy path, depend entirely on manual fault injection,
+or combine isolated state tests with real-socket integration and browser review.
+The combination makes lost replies, timeout after debit and stale completions
+repeatable without waiting through real game time.
+
+**Why:** A duplicate debit/ack or invented recovery result is harder to notice
+and more consequential than placeholder artwork. Tests therefore concentrate
+on authoritative state and economic command counts. Test-only controls stay out
+of the production browser entry.
+
+**Covered:** Input/state boundaries, theme rejection, elapsed-time interpolation,
+protocol validation, bounded recovery, duplicate replies/commands, drop during
+presentation, lost ack, timeout after debit, quote expiry/push/applied mismatch,
+heartbeat, replacement and fresh-Model reload selection. BASELINE contains the
+checkpoint evidence and the original server's separate historical checks.
+
+**Not established / why:** Real low-end Android/iOS behavior, throttled first load,
+long-session resource stability, context restoration and a complete accessibility
+or security audit need different devices, profiling or dedicated scenarios; the
+current checks do not substitute for them. Audio/count-up/potential-win behavior
+cannot be validated as implemented while those features are absent. The client
+integration suite has no dedicated INTERNAL-error case. These are current coverage
+limits, not all accepted scope cuts; see KNOWN_GAPS. Performance work is deliberately
+scheduled after this documentation step at the candidate's request.
+
+**Revisit:** Add the INTERNAL-error and lifecycle regressions, then verify each new
+presentation feature and the actual target devices. Record device/network/build
+conditions with measurements, rather than increasing test counts as a proxy.
+
+## D14 — Treat eager renderer/theme startup as the least validated choice
+
+**Status:** Current engineering assessment of the least validated choice, not an
+observed performance failure or a measured candidate preference.
+
+**Decision:** Keep the current PixiJS startup/two-theme policy until measurement
+shows where its cost lies. Do not justify a renderer or loading change with only
+the main bundle's emitted gzip size.
+
+**Options:** Eager-load both themes, defer the second theme, reduce initial DPR,
+or revisit DOM/CSS for this simple game. Only the current eager policy exists;
+the other options are hypotheses, not optimizations already performed.
+
+**Why uncertain:** Low scene complexity does not establish low cold-start cost.
+The entry, dynamically loaded renderer chunks, SVG decoding, GPU setup and the
+first usable server quote all affect readiness. Viewport emulation and a 60 FPS
+cap do not establish low-end phone performance or the three-second target.
+
+**How to find out / revisit:** In the final performance step, record complete cold
+first-load transfer and the time until the first eligible Flip under 1.6 Mbps
+down / 750 kbps up / 150 ms latency. Use repeat runs with cache disabled, the exact
+production build/browser/device, and separate renderer readiness from session/
+quote readiness. Compare a deferred-theme or lower-resolution variant only if the
+trace identifies that cost; record before/after evidence. Also measure frame-time
+percentiles during normal/Turbo flips on actual low-end Android when available.
+PERFORMANCE.md must report any device/emulation limitations honestly.

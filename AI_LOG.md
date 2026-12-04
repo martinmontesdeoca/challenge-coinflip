@@ -194,3 +194,30 @@ browser completed Pixi playback and settlement: one observed example started at
 Open-round reload also restored 25/Tails after the correction. Broader browser
 counts are not used as isolated economic evidence. This is local integration
 evidence, not real-phone, audio or constrained-network performance validation.
+
+## 8. Complete guided reasoning without inventing scope cuts or measurements
+
+**Request summary:** Complete the decision-log questions and document known gaps;
+then keep PERFORMANCE.md and measurement work for the final step.
+
+**AI contribution:** Expanded the rationale for mobile rendering, a possible
+multi-game/team evolution, the production trust boundary/DevTools model, actual
+animation timing, reuse boundaries, two real implementation corrections, test
+limits and the least validated startup choice. Created KNOWN_GAPS to distinguish
+existing design boundaries from unfinished expected behavior and delivery checks.
+
+**Disposition:** Implemented as documentation only. Future architecture/security
+changes and measurement methods are labeled as proposals; timing rationale is
+retrospective, not evidence of a comparison trial. No missing game feature is
+presented as a candidate-approved omission. The AI's initial DOM/CSS recommendation
+and the candidate's PixiJS rationale remain unchanged.
+
+**Why:** Guided answers must be traceable to the code and observed checks. A test
+count or emitted main-JS size cannot establish phone performance, an authenticated
+financial system or completion of the challenge.
+
+**Validation:** Compared the decision entries with the brief and current source/
+checkpoint records; checked document links, consistency and diff formatting.
+The 16/10 passing tests remain evidence from the integration checkpoint, not new
+runs. No application code, browser session or runtime service was changed. No
+PERFORMANCE file or new measurements were created in this step.

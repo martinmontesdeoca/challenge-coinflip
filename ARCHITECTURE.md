@@ -36,6 +36,15 @@ flowchart LR
 - **Local route:** Vite proxies the same-origin /games/coinflip WebSocket to
   localhost:8080. This is local development/preview plumbing, not deployed hosting.
 
+## Reuse for a second game
+
+Coin selection/state, Presenter/View, motion/assets and the coin-flip wire mapping
+are game-specific. Scheduler, cancellation and correlation/lifecycle mechanics
+are reuse candidates; RpcSocket still imports the coin-flip decoder. A second
+game supplies its own Model, contracts, mapping and View, preserving composition
+and testing patterns. Extract decoder-independent transport only after shared
+needs are demonstrated; compatible theme swapping does not implement new rules.
+
 ## Round, recovery and identity
 
 Phases are disconnected, connecting, ready, requesting, presenting,
