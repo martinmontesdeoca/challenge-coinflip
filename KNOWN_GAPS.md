@@ -22,7 +22,6 @@ absence is not a decision to omit them from the final submission.
 
 | Requirement | Current state | Impact / next verification |
 | --- | --- | --- |
-| Live potential win beside bet and quote | Bet and quoted multiplier are visible; no potential-win field exists. | Complete the display using the current server quote, distinguish the estimate from the actual server payout, and test quote/bet changes. |
 | Payout count-up and win/loss feel | The server payout appears directly after settlement; there is no count-up or distinct celebration sequence. | Add presentation-only interpolation; it must not calculate/credit an authoritative payout or duplicate completion. |
 | Flip, landing and win audio after first tap | No audio implementation or sound assets exist. | Add gesture unlock, sound timing and failure/pause handling; verify in mobile browsers. |
 | First interactive within 3 seconds on the specified mobile network | Startup progress exists, but the target has not been measured. Progress covers textures/scene, not complete network bytes or quote readiness. | Measure the production first load at 1.6 Mbps down / 750 kbps up / 150 ms latency. Performance work is the final step, not this update. |
@@ -39,10 +38,9 @@ absence is not a decision to omit them from the final submission.
 - **Physical devices:** Portrait/landscape and desktop were checked through browser
   viewports; low-end Android and iOS behavior are not established. No physical-device
   FPS, memory, thermal or cold-start result is claimed.
-- **Fault coverage:** Ten real-server client integration cases cover important
-  recovery paths, but there is no dedicated client integration regression for the
-  mock's INTERNAL rejection. Passing protocol validators is not complete error UX
-  coverage or a security audit.
+- **Fault coverage:** Twelve real-server client integration cases now include a
+  dedicated INTERNAL rejection/recovery case and live quote estimates. They cover
+  these paths, not every possible error or a complete security audit.
 - **Lifecycle and accessibility:** Keyboard/native controls and reduced-motion/
   visibility handling exist. Long-session resource stability, graphics context
   loss/restoration, real mobile background/resume and assistive-technology review
@@ -77,6 +75,16 @@ It remains unresolved in this client checkpoint; BASELINE records the original
 finding and the maintainer's patched 8.x release. Preserving the starter for this
 change is not evidence that the dependency is safe or that the audit is clean.
 
-No new application tests, security audit, device run or performance measurements
-were executed by this documentation-only update. Earlier passing results remain
-historical evidence for the integration checkpoint, not coverage of absent features.
+## Closed in the live potential-win step
+
+- Potential win is now a labeled quote-derived estimate, with absent values for
+  unavailable/stale/invalid selections. Unit and real-server tests exercise bet,
+  quote push, expiry and recovery; the browser confirmed live/invalid/restored values.
+- INTERNAL rejection now has a dedicated real-server case: recoverable state,
+  unchanged confirmed balance, no invented round/count and no automatic bet resend.
+
+Current evidence is 19 isolated / 12 real-server cases, independent type checks
+and a production build. The browser functional check used the available 494x893
+viewport; it is not a new 390x844 or physical-device result. No security audit,
+physical-device run or performance measurements were added. Earlier milestones
+in BASELINE remain historical evidence, not coverage of absent features.

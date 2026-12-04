@@ -47,7 +47,7 @@ export class MockHarness {
     });
   }
 
-  static async start(t: TestContext, options: { duplicate?: boolean; tierShift?: boolean } = {}): Promise<MockHarness> {
+  static async start(t: TestContext, options: { duplicate?: boolean; tierShift?: boolean; internalError?: boolean } = {}): Promise<MockHarness> {
     const server = new MockHarness();
     t.after(() => server.stop());
     const ready = server.next(entry => entry.kind === 'ready');

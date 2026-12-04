@@ -23,11 +23,12 @@ export interface CoinFlipClient {
 // Construction renders disconnected state; it does not connect or place a bet.
 export function createCoinFlipClient(options: ClientOptions): CoinFlipClient {
   const scheduler = options.scheduler ?? runtimeScheduler;
+  const clock = options.clock ?? scheduler;
   const model = new CoinFlipApplication(
     options.gamePort ?? null,
-    options.clock ?? scheduler,
+    clock,
   );
-  const presenter = new CoinFlipPresenter(model, options.view);
+  const presenter = new CoinFlipPresenter(model, options.view, clock);
   // Jitter affects transport recovery only, never outcomes or money.
   const recovery = new RecoveryCoordinator(model, scheduler, options.recoveryJitterMs ?? (() => Math.floor(Math.random() * 150)));
   let disposed = false;

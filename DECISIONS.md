@@ -59,8 +59,9 @@ retry, and a new welcome determines what can safely happen next. A timeout canno
 distinguish a lost response from one that will arrive late; request identity and
 connection generations prevent a late response from settling another operation.
 The supplied 2-second fault delay fits inside the timeout, but that margin has
-not been tuned against measured mobile networks. There is no dedicated real-server
-INTERNAL-error regression in the current ten-case client integration suite.
+not been tuned against measured mobile networks. A dedicated real-server INTERNAL
+case now confirms recoverable feedback, unchanged confirmed balance, no invented
+round/result, and session recovery without another placement or acknowledgment.
 
 ## D03 — Select PixiJS for the View, without an unmeasured performance claim
 
@@ -114,7 +115,7 @@ canvas fallback or real-device compatibility result is claimed.
 
 **Status:** The boundaries are retained with a concrete View and GamePort adapter.
 Model/composition add recovery coordination; Presenter and View contract stay
-transport independent. Sixteen isolated and ten real-server tests pass.
+transport independent. Nineteen isolated and twelve real-server tests pass.
 
 **Decision:** The Model owns selection, state transitions and allowed commands.
 The Presenter maps snapshots into View models and presentation commands. The
@@ -419,10 +420,11 @@ transport integration tests cannot detect every visual/focus problem.
 
 ## D13 — Test protocol/state risk first and name uncovered behavior
 
-**Status:** Historical executed evidence: 16 isolated tests, 10 client integration
-cases against the unchanged real mock, client/original type checks and production
-build passed at the integration checkpoint. This documentation update did not
-rerun application tests or produce additional measurement results.
+**Status:** The original integration checkpoint passed 16 isolated / 10 real-server
+cases. After live potential win and the dedicated INTERNAL case, the combined
+client run passes 19 isolated / 12 real-server cases (31 total). Client/Node/tool
+and original type checks pass; the production build passes using separate QA output.
+This is functional evidence, not a performance measurement.
 
 **Decision:** Use controlled clocks, fault/delivery controls and a recording View
 for state/protocol assertions; use browser smoke checks for actual Pixi playback.
@@ -440,20 +442,21 @@ of the production browser entry.
 **Covered:** Input/state boundaries, theme rejection, elapsed-time interpolation,
 protocol validation, bounded recovery, duplicate replies/commands, drop during
 presentation, lost ack, timeout after debit, quote expiry/push/applied mismatch,
-heartbeat, replacement and fresh-Model reload selection. BASELINE contains the
-checkpoint evidence and the original server's separate historical checks.
+heartbeat, replacement, fresh-Model reload selection, INTERNAL rejection without
+resend/debit, and quoted estimates across pending/new/pushed/expired quotes and
+recovery. BASELINE contains current evidence and separate historical checkpoints.
 
 **Not established / why:** Real low-end Android/iOS behavior, throttled first load,
 long-session resource stability, context restoration and a complete accessibility
 or security audit need different devices, profiling or dedicated scenarios; the
-current checks do not substitute for them. Audio/count-up/potential-win behavior
-cannot be validated as implemented while those features are absent. The client
-integration suite has no dedicated INTERNAL-error case. These are current coverage
-limits, not all accepted scope cuts; see KNOWN_GAPS. Performance work is deliberately
-scheduled after this documentation step at the candidate's request.
+current checks do not substitute for them. Audio/count-up cannot be validated as
+implemented while those features are absent. Potential win and INTERNAL rejection
+now have dedicated coverage. Remaining limits are not all accepted scope cuts;
+see KNOWN_GAPS. Performance work remains scheduled for the final step at the
+candidate's request.
 
-**Revisit:** Add the INTERNAL-error and lifecycle regressions, then verify each new
-presentation feature and the actual target devices. Record device/network/build
+**Revisit:** Add further lifecycle regressions, then verify each new presentation
+feature and the actual target devices. Record device/network/build
 conditions with measurements, rather than increasing test counts as a proxy.
 
 ## D14 — Treat eager renderer/theme startup as the least validated choice
@@ -482,3 +485,41 @@ quote readiness. Compare a deferred-theme or lower-resolution variant only if th
 trace identifies that cost; record before/after evidence. Also measure frame-time
 percentiles during normal/Turbo flips on actual low-end Android when available.
 PERFORMANCE.md must report any device/emulation limitations honestly.
+
+## D15 — Show a quoted estimate without turning it into a payout authority
+
+**Status:** Implemented in the Presenter projection and semantic HTML output;
+unit, real-server integration and a browser functional check pass.
+
+**Decision:** Show Potential win (estimate) only for an editable, valid selection
+with a matching unexpired server quote. Pass the same injected clock to Model and
+Presenter. Recompute when state/quote changes; hide the estimate for invalid drafts,
+pending quotes, expiry, requesting/presentation or recovery. The actual payout still
+comes exclusively from the server round, and settlement never reads this estimate.
+
+**Options:** Omit the required preview, hardcode fixture tiers, or derive a
+non-authoritative estimate from the quote already supplied. The third option
+fulfills live feedback without predicting a result or choosing a multiplier.
+
+**Why / units:** The supplied mock accepts whole-credit bets and quotes multipliers
+in hundredths. Normalize that quoted multiplier to validated integer hundredths,
+then multiply by the selected whole credits to obtain safe integer minor units.
+Unsupported precision/unsafe totals produce an absent estimate, never a guessed
+amount. There is no tier table, outcome RNG, debit, credit or new economic command
+in this projection. A quote push can change the estimate before a flip; the round's
+applied multiplier and payout remain authoritative even if they differ.
+
+**Input handling:** An invalid draft suppresses the estimate. On blur, the View
+restores the accepted bet through the existing Model selection command, clearing
+stale invalid feedback and refreshing the displayed estimate without a new quote
+request for the same amount.
+
+**Evidence:** Examples include 10 at 1.95x -> 19.50; 25 at 1.90x -> 47.50; a tier
+push to 1.85x -> 46.25. Tests cover integer precision/overflow, expiry, pending
+quotes and recovery without creating a round. The browser also confirmed hiding
+on invalid zero and restoration of 25 / 47.50 on blur. These are functional checks,
+not device/network performance measurements.
+
+**Revisit:** If bet precision or quote format changes, revise this display contract
+with the server; do not extend its assumptions silently. Keep future count-up,
+audio and celebrations independent of the estimate and settlement authority.

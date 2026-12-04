@@ -57,6 +57,7 @@ test('real mock: quote/place/present/ack with duplicated replies settles exactly
   await client.model.connect();
   assert.equal(view.latest().balanceMinor, 100_000);
   assert.equal(view.latest().quotedMultiplier, 1.95);
+  assert.equal(view.latest().potentialWinMinor, 1950);
   view.emit({ type: 'flip' });
   view.emit({ type: 'flip' });
   const shown = await presenting(client.model);
@@ -130,11 +131,12 @@ test('real mock: placement timeout reconciles the debit/open round without placi
 
 test('real mock: quote expiry fetches a fresh quote without an economic command', { timeout: 10000 }, async t => {
   const server = await MockHarness.start(t);
-  const { client, scheduler } = setup(t, server);
+  const { client, view, scheduler } = setup(t, server);
   await client.model.connect();
   const old = client.model.getSnapshot().quote?.id;
   await server.command('advance', 30_000);
   scheduler.advance(30_000);
+  assert.equal(view.latest().potentialWinMinor, null);
   const refreshed = await waitState(client.model, state => state.quote !== null && state.quote.id !== old);
   assert.notEqual(refreshed.quote?.id, old);
   assert.equal(server.count('get_quote'), 2);
@@ -173,17 +175,20 @@ test('real mock: heartbeat uses correlated ping/pong and stays connected', { tim
 
 test('real mock: quote_changed updates the current quote without replacing its identity', { timeout: 10000 }, async t => {
   const server = await MockHarness.start(t, { tierShift: true });
-  const { client } = setup(t, server);
+  const { client, view } = setup(t, server);
   await client.model.connect();
   await server.command('advance', 45_000);
   client.model.setBetMinor(2500);
   const quoted = await waitState(client.model, state => state.quote?.betMinor === 2500);
   assert.equal(quoted.quote?.multiplier, 1.9);
+  assert.equal(view.latest().potentialWinMinor, 4750);
   const changed = waitState(client.model, state => state.quote?.multiplier === 1.85);
   await server.command('advance', 15_000);
   const updated = await changed;
   assert.equal(updated.quote?.id, quoted.quote?.id);
   assert.equal(updated.quote?.expiresAtMs, quoted.quote?.expiresAtMs);
+  assert.equal(view.latest().potentialWinMinor, 4625);
+  assert.equal(server.count('place_round'), 0);
 });
 
 test('real mock: missed tier push still displays the multiplier actually applied', { timeout: 10000 }, async t => {
@@ -197,6 +202,7 @@ test('real mock: missed tier push still displays the multiplier actually applied
   view.emit({ type: 'flip' });
   const shown = await presenting(client.model);
   assert.equal(shown.round.multiplier, 1.85);
+  assert.equal(view.latest().potentialWinMinor, null);
   assert.equal(shown.notice, 'multiplier-changed');
   view.emit({ type: 'presentation-finished', roundId: shown.round.id, presentationId: shown.presentationId });
   const settled = await waitState(client.model, state => state.phase === 'settled' && state.quote !== null);
@@ -224,4 +230,60 @@ test('real mock: a fresh MVP restores bet and pick from the resumed open round',
   await waitState(fresh.client.model, state => state.phase === 'settled' && state.quote !== null);
   assert.equal(server.count('place_round'), 1);
   assert.equal(server.count('ack_round'), 1);
+});
+
+test('real mock: INTERNAL rejection recovers without inventing a round or repeating the bet', { timeout: 10000 }, async t => {
+  const server = await MockHarness.start(t, { internalError: true });
+  const { client, view, scheduler } = setup(t, server);
+  await client.model.connect();
+  view.emit({ type: 'flip' });
+  const failed = await waitState(client.model, state => state.phase === 'error');
+  assert.equal(failed.phase, 'error');
+  assert.equal(failed.notice, 'operation-failed');
+  assert.equal(failed.balanceMinor, 100_000);
+  assert.equal(failed.wins + failed.losses, 0);
+  assert.equal(view.latest().canRetry, true);
+  assert.equal(view.latest().canFlip, false);
+  assert.equal(view.latest().result, null);
+  assert.equal(view.latest().payoutMinor, null);
+  assert.equal(view.presentations.length, 0);
+  assert.equal(server.count('place_round'), 1);
+  assert.equal(server.count('ack_round'), 0);
+  scheduler.advance(500);
+  const recovered = await waitState(client.model, state => state.phase === 'ready' && state.quote !== null);
+  assert.equal(recovered.balanceMinor, 100_000);
+  assert.equal(recovered.wins + recovered.losses, 0);
+  assert.equal(view.latest().canFlip, true);
+  assert.equal(view.latest().result, null);
+  assert.equal(view.presentations.length, 0);
+  assert.equal(server.count('hello'), 2);
+  assert.equal(server.count('place_round'), 1);
+  assert.equal(server.count('ack_round'), 0);
+});
+
+test('real mock: potential win waits for the new bet quote and hides during recovery', { timeout: 10000 }, async t => {
+  const server = await MockHarness.start(t);
+  const { client, view, sockets } = setup(t, server);
+  await client.model.connect();
+  assert.equal(view.latest().potentialWinMinor, 1950);
+  await server.command('latency', 1);
+  const received = server.next(entry => entry.kind === 'frame' && entry.direction === 'in' && entry.frameType === 'get_quote');
+  view.emit({ type: 'bet-changed', betMinor: 2500 });
+  assert.equal(view.latest().potentialWinMinor, null);
+  await received;
+  await server.command('advance', 2000);
+  await waitState(client.model, state => state.quote?.betMinor === 2500);
+  assert.equal(view.latest().potentialWinMinor, 4750);
+  view.emit({ type: 'bet-changed', betMinor: 0 });
+  assert.equal(view.latest().potentialWinMinor, null);
+  view.emit({ type: 'bet-changed', betMinor: 2500 });
+  assert.equal(view.latest().potentialWinMinor, 4750);
+  assert.equal(server.count('get_quote'), 2);
+  sockets[0]?.close();
+  await waitState(client.model, state => state.phase === 'recovering');
+  assert.equal(view.latest().potentialWinMinor, null);
+  assert.equal(view.latest().payoutMinor, null);
+  assert.equal(view.latest().balanceMinor, 100_000);
+  assert.equal(server.count('place_round'), 0);
+  assert.equal(server.count('ack_round'), 0);
 });

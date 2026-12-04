@@ -28,7 +28,10 @@ Open http://127.0.0.1:5173/. Vite proxies /games/coinflip to the local mock on 8
 The original technical panel remains at http://127.0.0.1:8080/.
 
 The client connects, quotes on bet changes/expiry, presents the server round and
-acknowledges after animation. Turbo changes visual timing only. Recovery resumes
+acknowledges after animation. Potential win is a display-only estimate from the
+current server quote, shown separately from the actual round payout. It updates
+on bet/quote changes and shows an absent value while a valid matching quote is
+unavailable. Turbo changes visual timing only. Recovery resumes
 open rounds after disconnect/reload; a replaced tab stops reconnecting.
 Solar/Jade are interchangeable visual themes with semantic HTML controls.
 
@@ -44,10 +47,12 @@ pnpm run test:integration
 pnpm run build:client
 ```
 
-Checks cover 16 isolated tests and 10 integration cases against the actual supplied
+Checks cover 19 isolated tests and 12 integration cases against the actual supplied
 server. The integration harness uses controlled clocks and isolated fault/
 delivery controls; it is excluded from the browser bundle. Browser checks also
-exercise the connected PixiJS View. Device/network performance is not established
+exercise the connected PixiJS View. Cases include INTERNAL rejection without a
+repeated bet or invented result, and live estimates across quote changes/recovery.
+Device/network performance is not established
 by these tests.
 
 The build is in dist/client. After building, `pnpm run preview:client` serves it

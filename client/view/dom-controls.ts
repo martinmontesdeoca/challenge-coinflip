@@ -57,7 +57,7 @@ export class DomControls {
     root.addEventListener('focusout', event => {
       if (event.target === this.bet && this.model !== null) {
         this.bet.value = String(this.model.betMinor / 100);
-        this.flip.disabled = !this.model.canFlip;
+        this.emit({ type: 'bet-changed', betMinor: this.model.betMinor });
       }
     }, { signal: this.events.signal });
   }
@@ -76,6 +76,8 @@ export class DomControls {
     this.root.dataset.phase = model.phase;
     this.setText('#balance', model.balanceMinor === null ? '—' : this.numbers.format(model.balanceMinor / 100));
     this.setText('#multiplier', model.quotedMultiplier === null ? '—' : model.quotedMultiplier.toFixed(2) + '×');
+    this.setText('#potential-win', model.potentialWinMinor === null
+      ? '—' : this.numbers.format(model.potentialWinMinor / 100));
     this.setText('#wins', String(model.wins));
     this.setText('#losses', String(model.losses));
     for (const button of this.root.querySelectorAll<HTMLButtonElement>('[data-pick]')) {

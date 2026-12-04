@@ -221,3 +221,41 @@ checkpoint records; checked document links, consistency and diff formatting.
 The 16/10 passing tests remain evidence from the integration checkpoint, not new
 runs. No application code, browser session or runtime service was changed. No
 PERFORMANCE file or new measurements were created in this step.
+
+## 9. Verify mock rejection and add live quoted potential win
+
+**Request summary:** Confirm mock behavior, then continue with live potential win;
+update product documentation and the local record, keep PERFORMANCE last and ask
+before the next commit.
+
+**AI contribution:** Added a dedicated real-server INTERNAL rejection case using
+the existing fault in the isolated harness. It confirms recoverable feedback,
+unchanged confirmed balance, no invented result/count and no repeated economic
+command. Added a pure Presenter projection and semantic estimate output driven
+by the current server quote and the same injected clock used by the Model.
+
+**Disposition:** Implemented the quote-based display estimate, keeping actual
+round payout/result and settlement exclusively server-owned. It updates on bet/
+quote pushes and is absent for invalid drafts, missing/mismatched/expired quotes,
+requesting/presentation and recovery. No fixture tier table or new economic command
+was added. Hundredths/whole-credit validation yields safe integer minor units;
+unsupported precision or unsafe totals do not produce a guessed value.
+
+**Input adjustment:** On blur, restoring the last accepted bet now passes through
+the existing Model selection command instead of only toggling a DOM button. This
+clears stale invalid feedback and re-renders the estimate without another quote
+request for the same amount. Browser review confirmed invalid0 -> absent estimate,
+then restored25 ->47.50 with an eligible Flip.
+
+**Why:** The brief requires a live potential win while the protocol sends only a
+quoted multiplier. A clearly labeled estimate can reflect that quote without
+predicting an outcome or crediting a payout. Later tier changes may make the
+actual applied multiplier differ; the server round still decides what happened.
+
+**Validation:** The dedicated INTERNAL case passed first. The full client run then
+passed 19 isolated and 12 real-server cases (31 total), including pending/new/pushed/
+expired quote estimates, recovery and numeric bounds. Browser/Node/tool/original
+type checks and a production build passed. A browser functional check observed
+10/1.95x ->19.50,25/1.90x ->47.50 and invalid/blur restoration; no console warnings/
+errors were observed. Available viewport was494x893, not a physical phone or a new
+390x844 run. No audio/count-up or network/device performance result is claimed.

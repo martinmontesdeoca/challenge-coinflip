@@ -16,6 +16,8 @@ export interface CoinFlipViewModel {
   readonly pick: CoinSide;
   readonly balanceMinor: number | null;
   readonly quotedMultiplier: number | null;
+  // Non-authoritative estimate for a current quote; payoutMinor is server-owned.
+  readonly potentialWinMinor: number | null;
   readonly appliedMultiplier: number | null;
   readonly result: CoinSide | null;
   readonly payoutMinor: number | null;

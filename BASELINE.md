@@ -2,7 +2,7 @@
 
 Date: 2026-12-04. This records setup, MVP, View and local mock integration.
 
-## Status at the mock integration checkpoint
+## Current status — live potential win and mock error coverage
 
 - The client now connects through MockGamePort/RpcSocket. The provided server
   source, fixtures, original tests/scripts and technical panel remain unchanged.
@@ -12,9 +12,12 @@ Date: 2026-12-04. This records setup, MVP, View and local mock integration.
   composition add confirmed-session recovery and owned retry coordination.
 - The browser explicitly connects through the local Vite WebSocket proxy.
   Server snapshots provide balance, quotes, rounds, applied multiplier and payout.
-- Sixteen isolated tests and ten integration cases against the actual server
+- Nineteen isolated tests and twelve integration cases against the actual server
   pass, as do client/Node/tool type checks, the supplied project type check and
-  the production build. Prior setup/View evidence below remains historical.
+  the production build. Prior setup/View/integration evidence below is historical.
+- Potential win is a labeled display estimate from a current server quote; it
+  cannot credit money or replace the round's actual payout. INTERNAL rejection
+  now has a dedicated no-resend/recovery regression.
 
 ## Source and environment
 
@@ -229,3 +232,33 @@ These are emitted-file sizes, not measured startup transfer/time. No real-device
 audio, prolonged-session or challenge-network performance result is claimed.
 The existing ws@8.22.1 advisory recorded above remains; no dependency change or
 server-side fix is included in this client integration.
+
+## Live potential win and INTERNAL checks — 2026-12-04
+
+| Executed check | Observed result |
+| --- | --- |
+| `node --test --test-name-pattern=INTERNAL client/integration/connection.test.ts` | Dedicated real-server rejection/recovery case passed before potential-win implementation |
+| `node --test "client/test/**/*.test.ts" "client/integration/**/*.test.ts"` | 31 passed: 19 isolated + 12 real-server integration; 0 failed |
+| `node node_modules/typescript/bin/tsc -p <config> --noEmit` | Passed for tsconfig.client.json, tsconfig.client-tests.json, tsconfig.tools.json and tsconfig.json |
+| Vite production build, same entry/config with a separate QA output directory | Passed; preserves the existing user preview build |
+
+New checks cover unsupported multiplier precision/unsafe totals, matching/current
+quotes, quote latency, invalid selection/restoration, quote pushes and recovery.
+The estimate is absent during requesting/presentation; applied round values remain
+server-owned. An INTERNAL failure retains confirmed balance and zero presentations/
+counts, then recovers the session with one place and zero ack commands in total.
+The original server source, fixtures and tests were not changed for these cases;
+only the client test harness enables the existing fault in its child process.
+
+Browser functional check: separate QA page, available viewport 494x893. Observed
+10 credits / 1.95x -> estimate19.50; editing25 / 1.90x ->47.50; invalid0 -> absent
+estimate and disabled Flip; blur -> accepted25, cleared invalid feedback,47.50 and
+eligible Flip. No browser round was placed by this check, and no console warnings/
+errors were observed. Document width and scrollWidth were both494 (no horizontal
+overflow); page/viewport height were both893 at that observation. This does not
+repeat the historical exact 390x844/landscape checks or establish real-phone behavior.
+
+Main JS build output is308.38kB /95.53kB gzip plus chunks. This is emitted-file size,
+not complete first-load transfer or a performance measurement. PERFORMANCE.md and
+network/device profiling remain for the final step. The temporary QA page/server
+were closed; the user's existing preview4173 and mock8080 remain running unchanged.

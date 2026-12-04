@@ -5,6 +5,7 @@ export const copy = {
   heading: 'Choose your side.', subtitle: 'One coin. Two possibilities.',
   balance: 'Balance', quote: 'Multiplier', wins: 'Wins', losses: 'Losses',
   bet: 'Your bet', side: 'Your side', heads: 'Heads', tails: 'Tails',
+  potentialWin: 'Potential win (estimate)',
   turbo: 'Turbo', theme: 'Coin style', flip: 'Flip coin', retry: 'Reconnect',
   result: 'Result', noResult: 'Your next story starts with a flip.',
   offline: 'Waiting for a connection. Play is unavailable.',

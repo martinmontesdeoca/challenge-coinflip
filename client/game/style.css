@@ -81,6 +81,8 @@ progress::-moz-progress-bar { background: var(--accent); }
 .bet-input:focus-within { border-color: var(--accent); }
 .unit { font-size: .875rem; color: #91a89d; }
 .hint { font-size: .875rem; color: #8da59b; margin: 8px 0 20px; }
+.potential-win { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 18px; color: #b7c7bf; font-size: .875rem; }
+.potential-win output { color: var(--accent); font-size: 1rem; font-weight: 550; }
 .side-picker { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .side-picker legend { margin-bottom: 10px; }
 .side-button { min-height: 60px; border: 1px solid #536d5f80; background: #172b2d; color: #b8c8be; border-radius: 10px; display: flex; justify-content: center; align-items: center; gap: 10px; font-size: .9375rem; }
@@ -160,6 +162,7 @@ footer { font-size: .875rem; color: #91a69f; text-align: center; letter-spacing:
   .bet-input input { min-height: 44px; }
   .unit { display: none; }
   .hint { grid-column: 1 / -1; grid-row: 4; margin: 6px 0 0; }
+  .potential-win { grid-column: 1 / -1; grid-row: 5; margin: 8px 0 0; }
   .side-picker { grid-column: 2; grid-row: 2 / 4; align-self: end; gap: 8px; }
   .side-picker legend { margin-bottom: 8px; }
   .side-button { min-height: 46px; font-size: .875rem; }

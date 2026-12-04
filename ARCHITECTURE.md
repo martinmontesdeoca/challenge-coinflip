@@ -1,8 +1,9 @@
 # Coin Flip client architecture — connected mock
 
 Status: MVP and PixiJS View are connected to the supplied mock. The server is the
-authority for quotes, rounds, payouts and balances. No local outcomes or payouts
-are generated, and no supplied server source/rules were changed.
+authority for quotes, rounds, payouts and balances. No local outcome or authoritative
+payout is generated. A quoted potential-win estimate is presentation only; no
+supplied server source/rules were changed.
 
 ```mermaid
 flowchart LR
@@ -23,7 +24,9 @@ flowchart LR
   protocol faults from other operation failures; event/settlement reducers keep
   the coordination class focused.
 - **Presenter/View:** the existing contract and Presenter remain renderer/network
-  independent. DomControls emits intents, PixiCoinScene renders the supplied
+  independent. A pure Presenter projection derives a labeled potential-win estimate
+  from a current matching quote using the injected clock; it cannot settle money.
+  DomControls emits intents, PixiCoinScene renders the supplied
   result, CoinMotion interpolates elapsed time and CoinTextures owns assets.
 - **MockGamePort:** maps wire units into semantic contracts, maintains the current
   quote, expiry and session ID, and exposes balance/quote/connection events.
@@ -72,10 +75,10 @@ private ticker uses elapsed time, bounded deltas and reduced-motion preferences;
 it stops when idle/hidden. ResizeObserver scales logical coordinates and initial
 DPR is capped at 2. Resource destruction and async texture unload have owners.
 
-Sixteen isolated tests and ten real-server integration tests pass, with strict
+Nineteen isolated tests and twelve real-server integration tests pass, with strict
 client/Node/tool type checks and a production build. Integration uses the
 original server, controlled time and test-only fault/delivery controls outside
 the browser bundle. It covers duplicate/late completion, timeout, lost ack,
-resume/reload, quote expiry/pushes, heartbeat and session replacement.
+resume/reload, quote expiry/pushes, heartbeat, session replacement, INTERNAL rejection and live estimates.
 Browser checks exercised real Pixi playback/settlement and open-round reload.
 No real-phone, audio, prolonged stability or constrained-network result is claimed.

@@ -15,7 +15,7 @@ process.on('message', async message => {
         faults: {
           ...base.faults,
           latency: { probability: 0, delayMs: 2000 },
-          internalError: { probability: 0 },
+          internalError: { probability: message.internalError ? 1 : 0 },
           duplicate: { probability: message.duplicate ? 1 : 0 },
           tierShift: { probabilityPerMinute: message.tierShift ? 1 : 0, delta: 0.05 },
         },

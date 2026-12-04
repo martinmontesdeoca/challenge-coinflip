@@ -1,3 +1,5 @@
+import { quotedPotentialWinMinor } from './quoted-potential-win.ts';
+import type { Clock } from '../model/contracts.ts';
 import type { GameState } from '../model/game-state.ts';
 import { canEditSelection } from '../model/game-state.ts';
 import type { CoinFlipApplication } from '../model/coin-flip-application.ts';
@@ -5,6 +7,7 @@ import type { CoinFlipView, CoinFlipViewModel, ViewIntent } from './coin-flip-vi
 
 export class CoinFlipPresenter {
   private readonly model: CoinFlipApplication;
+  private readonly clock: Clock;
   private readonly view: CoinFlipView;
   private readonly unsubscribeModel: () => void;
   private readonly unsubscribeView: () => void;
@@ -12,7 +15,8 @@ export class CoinFlipPresenter {
   private turbo = false;
   private disposed = false;
 
-  constructor(model: CoinFlipApplication, view: CoinFlipView) {
+  constructor(model: CoinFlipApplication, view: CoinFlipView, clock: Clock) {
+    this.clock = clock;
     this.model = model;
     this.view = view;
     this.unsubscribeView = view.subscribe((intent) => this.handle(intent));
@@ -65,6 +69,7 @@ export class CoinFlipPresenter {
       pick: state.selection.pick,
       balanceMinor: state.balanceMinor,
       quotedMultiplier: state.quote?.multiplier ?? null,
+      potentialWinMinor: quotedPotentialWinMinor(state, this.clock.now()),
       appliedMultiplier: round?.multiplier ?? null,
       result: round?.result ?? null,
       payoutMinor: round?.payoutMinor ?? null,
