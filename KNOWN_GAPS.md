@@ -18,8 +18,7 @@ The following sections record open verification and delivery work.
 | Check | Current evidence | Next verification |
 | --- | --- | --- |
 | Current round presentation and Settings | Chromium viewport checks cover synchronized count-up, stable controls, the full toss and theme switching across the presentation checkpoints. | Check the current build on the physical phone, including the toss, pulse and Settings interactions. |
-| Audio after the first tap | Desktop Chrome verified Web Audio playback events for controls, rotation, count-up and both theme loops with the supplied mock. | Confirm audible output, the music/effects mix and mute behavior on the physical phone. |
-| Slow replies during startup | The measured presentation build met the three-second target on all six timed reloads. The startup replies in those runs had zero injected delays. An earlier light-entry sample included one delayed quote. | Use a repeatable delay sequence on the current build to quantify startup under consecutive slow replies. See [PERFORMANCE.md](PERFORMANCE.md). |
+| Startup on Netlify | The first navigation and one of six reloads met the three-second target. Server logs confirmed one injected delay on quote and one on welcome. | Profile View readiness and compare against a controlled fault sequence. See [PERFORMANCE.md](PERFORMANCE.md). |
 
 ## Delivery and validation still incomplete
 
@@ -28,18 +27,18 @@ The following sections record open verification and delivery work.
   chunks (163,186 B serial, 163,356 B prior parallel, 164,138 B light entry
   and 166,132 B for the measured presentation build). That build has three
   measured reloads per fault setting. Desktop has a full-round check and one
-  normal-round browser callback sample. Mobile
-  frame times, CPU/GPU cost, memory, thermal stability and public-host loading
-  remain unmeasured.
-- **Hosted demo:** The [production site](https://coinflip-challenge-montesdeoca.netlify.app/) serves
-  the Vite client and mock on the same origin. A browser round and WebSocket
-  open-round recovery passed. Public-host loading measurements and audible
-  playback on the physical phone remain open.
-- **Physical devices:** The connected Moto G(60)s (Android 12, Chrome 158.0.8127.94)
-  loads the audio build through USB; the candidate reports the game works on it.
-  That device was measured on the serial, prior parallel, light-entry and
-  current presentation builds. See PERFORMANCE.md. Neither its functional report nor those loading samples establish
-  gameplay FPS, memory/thermal stability or general low-end Android/iOS compatibility.
+  normal-round browser callback sample. Mobile frame times, CPU/GPU cost,
+  memory and thermal stability remain unmeasured.
+- **Hosted demo:** The [production site](https://coinflip-challenge-montesdeoca.netlify.app/) passed
+  a browser round and WebSocket open-round recovery. On the measured phone,
+  the reload median was 3.042 s. Hosted measurements cover one device and
+  the published fault-enabled mock.
+- **Physical devices:** The candidate confirmed audio worked during manual play
+  on a phone. Desktop Chrome supplied event-level checks for activation,
+  effects and both theme loops. Loading measurements on the Moto G(60)s
+  (Android 12, Chrome 158.0.8127.94) cover the local serial, parallel,
+  light-entry and presentation builds. Gameplay frame times, long-session
+  behavior and wider Android/iOS coverage remain open.
 - **Fault coverage:** Thirteen real-server client integration cases now include a
   dedicated INTERNAL rejection/recovery case and live quote estimates. They cover
   these paths, not every possible error or a complete security audit.
@@ -86,4 +85,4 @@ session. [Maintainer advisory](https://github.com/websockets/ws/security/advisor
 
 [BASELINE.md](BASELINE.md) records those earlier checks and later presentation
 checks, with the viewport and build identified at each checkpoint. The current
-client suite has 34 isolated tests and 13 real-server cases.
+client suite has 37 isolated tests and 13 integration tests against the supplied mock.

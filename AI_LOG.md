@@ -207,9 +207,8 @@ rules stay game-specific. This is a proposed evolution of the demo.
 
 ## 9. Verify mock rejection and add live quoted potential win
 
-**Request summary:** Confirm mock behavior, then continue with live potential win;
-update product documentation and the local record, keep PERFORMANCE last and ask
-before the next commit.
+**Request summary:** Verify how the client handles mock server errors and show
+the potential win from the live quote.
 
 **AI contribution:** Added a dedicated real-server INTERNAL rejection case using
 the existing fault in the isolated harness. It confirms recoverable feedback,
@@ -279,8 +278,8 @@ loading baseline and PERFORMANCE.md reports its conditions and limitations.
 
 ## 11. Measure physical-phone loading and retain the observed shortfall
 
-**Request summary:** Continue performance measurements on the connected phone,
-record actual results and update documentation before another reviewed commit.
+**Request summary:** Measure startup on the connected phone using the brief's
+network profile.
 
 **AI contribution:** Captured three production reloads through the physical phone's
 remote DevTools, with cache disabled, 1600 kbit/s down / 750 kbit/s up / 150 ms
@@ -383,8 +382,8 @@ BASELINE.md.
 
 ## 15. Count up the confirmed payout in the View
 
-**Request summary:** Add an animated payout from the server-confirmed value,
-test victory, defeat and Turbo, and document the result before a commit.
+**Request summary:** Animate the server-confirmed payout and verify the display
+on a win, a loss and a Turbo win.
 
 **AI contribution:** Use the settled round identity to run a cancellable
 480 ms count-up in the DOM View. The Model still records settlement and balance
@@ -399,8 +398,7 @@ The intermediate values have no effect on acknowledgment, wins or balance.
 **Validation:** 44 tests passed, plus four TypeScript configurations and the
 production build. Five desktop rounds against the supplied mock included a
 normal win (0.00 to 47.50 in 484.2 ms), normal loss (0.00) and Turbo win
-(47.50 immediately). The server confirmed each round once. New phone loading
-measurements and audio audibility remain separate verification work.
+(47.50 immediately). The server confirmed each round once.
 
 ## 16. Candidate adds Balance to the payout animation
 
@@ -500,25 +498,38 @@ the older traces and describes the different collection methods.
 
 The candidate requested feedback while the coin spins, on control
 activation and during the balance count-up, plus a distinct soundtrack for
-each theme. Used the existing Web Audio layer to synthesize the new cues
-and two original loops. The rotation follows the scene timing and balance
-ticks follow the animated display. The existing Sound setting applies to
-both effects and music.
+each theme. Kept the existing Web Audio layer and synthesized the new cues and
+two original loops to avoid audio downloads. Spin accents follow scene timing
+and balance ticks follow the animated display. The existing Sound setting
+applies to effects and music.
 
-Validated control feedback, mute, theme switching, a normal win, a loss
-and a Turbo win in local Chrome against the supplied mock. The suite passed
-100 tests, four type checks and the build. The browser check observed audio
-events. Listening on a physical phone remains open.
+Local Chrome with the supplied mock verified playback events for control
+feedback, mute, theme switching, a normal win, a loss and a Turbo win. The
+candidate later confirmed audible playback during manual play on a phone.
 
 ## 24. Publish the playable demo with the supplied mock
 
-The candidate asked to reuse the Netlify CLI workflow from the earlier
-PixiJS demo. Kept the same-origin WebSocket route and added a small
-Netlify Server entry that starts the challenge mock with its bundled
-fixture. Updated `ws` to the patched 8.x release before exposing it.
-The single-instance deployment keeps session state in memory.
+The candidate asked for a public, playable demo on Netlify. Kept the same-origin
+WebSocket route so the hosted client can use the supplied mock. Added a small
+server entry for its bundled fixture and patched the WebSocket dependency
+before publishing. One server instance preserves the mock's in-memory sessions.
 
 Verified the draft before publishing the build with expanded audio to
 production. The production URL passed the WSS sequence from quote to
 open-round recovery and settlement. Chrome completed a hosted round with
 demo credits. The release passed 100 tests, four type checks and the build.
+
+## 25. Measure the published build on the physical phone
+
+The candidate requested a startup measurement against the Netlify URL on the
+connected phone. Kept the local-series network profile, cache policy and
+first-eligible-Flip mark so the measurements cover the same milestones.
+Timed the first navigation and six reloads of the published build.
+
+Recorded 2.73 s to Flip on the first visit, with 157,748 B for app resources
+and 172,963 B including the favicon. One of six reloads met the three-second
+target. When the candidate asked whether hosting caused the wait, matched the
+browser phases with production server logs. The longest two reloads each
+included an intentional 2,000 ms mock delay, one on quote and one on welcome.
+The report keeps the local and hosted samples because they describe different
+deployment paths.

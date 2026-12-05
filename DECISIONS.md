@@ -89,18 +89,19 @@ DOM/CSS for the coin; the candidate chose PixiJS instead for the reasons below.
 - **Technology fit:** Use tooling suited to professional HTML5 game development.
 
 **Tradeoff:** For one coin, optimized DOM/CSS may perform similarly. PixiJS adds
-dependency, download and resource-management costs. No comparative performance
-advantage is claimed. Physical-phone loading is now measured in PERFORMANCE.md,
-with an inconsistent three-second result; there is no DOM/CSS comparison or
-gameplay frame-time result. Extending presentation does not automatically
-implement new game rules.
+dependency, download and resource-management costs. Early local builds sometimes
+exceeded three seconds on the Moto G(60)s. After the entry and startup changes,
+all six reloads of the measured local presentation build met the target. On
+the public release, the first navigation and one of six reloads met it.
+A DOM/CSS comparison and gameplay frame times would require separate measurements. New game rules still require their
+own application and server work.
 
 **References:** [PixiJS Application](https://pixijs.com/8.x/guides/components/application),
 [Ticker](https://pixijs.com/8.x/guides/components/ticker) and
 [Assets](https://pixijs.com/8.x/guides/components/assets).
 
-**Revisit:** Measure the first concrete View and validate its resource lifecycle
-and animation behavior before making performance or mobile-compatibility claims.
+**Revisit:** Profile animation frame times and resource lifetime on a low-end
+Android device, alongside the existing loading measurements.
 
 **Low-end Android expectation:** One coin, a shared scene clock, no full-screen
 filters/particle system, a 60 FPS cap and paused idle/hidden rendering keep scene
@@ -116,7 +117,8 @@ canvas fallback or real-device compatibility result is claimed.
 
 **Status:** The boundaries are retained with a concrete View and GamePort adapter.
 Model/composition add recovery coordination; Presenter and View contract stay
-transport independent. Twenty-six isolated and thirteen real-server tests pass.
+transport independent. The client suite passes 37 isolated tests and 13
+integration tests against the supplied mock.
 
 **Decision:** The Model owns selection, state transitions and allowed commands.
 The Presenter maps snapshots into View models and presentation commands. The
@@ -448,12 +450,12 @@ and 47.50 across the same 15 observed steps. Turbo displayed both targets in
 one step. These are observed behaviors. Perceived timing and alternative landing styles have yet
 to be compared with users.
 
-**Revisit:** Check the count, landing and audible cues on a real phone. A richer
-visual celebration can be evaluated separately from settlement and result accuracy.
-The implemented cue is a 360 ms lift and scale pulse on the confirmed winning
-coin, using the same scene ticker. It has no layout effect and is skipped for
-Turbo, reduced motion or a hidden tab. A browser round verified the normal
-win cue and its absence in loss and Turbo. No timing preference study is claimed.
+**Revisit:** Compare count and landing timing on a phone. The candidate confirmed
+that audio worked during manual play on their phone. The implemented victory
+pulse is a 360 ms lift and scale animation using the scene ticker. It leaves
+layout fixed and is skipped for Turbo, reduced motion or a hidden tab. Browser
+checks verified the pulse on a normal win and its absence on loss and Turbo.
+A richer celebration could be compared independently of settlement.
 
 The candidate observed the coin clipping at the top of its toss. The canvas
 now reserves room for the full arc and win pulse by fitting the scene once
@@ -492,17 +494,10 @@ transport integration tests cannot detect every visual/focus problem.
 
 ## D13 — Test protocol/state risk first and name uncovered behavior
 
-**Status:** The original integration checkpoint passed 16 isolated / 10 real-server
-cases. After live potential win and the dedicated INTERNAL case, the combined
-client run passed 19 isolated / 12 real-server cases. The audio checkpoint adds
-seven isolated lifecycle/failure cases: 26 isolated / 12 real-server (38 total)
-pass. Parallel startup adds one integration case and extends the open-round
-reload regression: 26 isolated / 13 real-server cases (39 total). The payout step
-adds seven isolated tests and extends the settlement identity check, for
-33 isolated / 13 real-server cases (46 total). The canvas-fit regression
-adds one isolated case, for 47 total. All four TypeScript configurations
-and the production build passed. Browser checks cover the settings controls,
-theme switching and a Turbo round with stable layout.
+**Status:** The release passed 100 tests (37 isolated client, 13 client
+integration and 50 supplied mock), four TypeScript checks and the Vite build.
+Browser checks cover Settings, both themes, normal wins and losses, and Turbo.
+[BASELINE.md](BASELINE.md) records evidence by checkpoint.
 
 **Decision:** Use controlled clocks, fault/delivery controls and a recording View
 for state/protocol assertions; use browser smoke checks for actual Pixi playback.
@@ -532,19 +527,18 @@ HTTP transfer in the last two reloads. All six light-entry reloads were below
 three seconds and transferred 164,138 B each. At 1280 × 900 on desktop, two
 full HTTP loads on the local mock took 488.5 and 211.3 ms to first eligible Flip,
 and a normal round settled once after keyboard activation. Desktop and phone
-used different network and measurement conditions. With the current View,
-six physical-phone reloads reached first eligible Flip in 1.93–2.06 s and
-transferred 166,132 B in app resources each. [PERFORMANCE.md](PERFORMANCE.md)
+used different network and measurement conditions. With the measured local
+presentation build, six physical-phone reloads reached first eligible Flip in
+1.93–2.06 s and transferred 166,132 B in app resources each. [PERFORMANCE.md](PERFORMANCE.md)
 records the samples and their limits.
 
 **Not established / why:** General low-end Android/iOS behavior, gameplay frame
 times, long-session resource stability, context restoration and a complete
 accessibility or security audit need different devices, profiling or dedicated
-scenarios. The count-up is checked on desktop. Audio has isolated lifecycle
-and failure coverage, and the Settings toggle was exercised in Chromium.
-Physical first-tap audio and audible output still need verification. Potential win and INTERNAL
-rejection have dedicated coverage. Remaining limits are not all accepted scope
-cuts; see KNOWN_GAPS.
+scenarios. Desktop Chrome checks cover count-up, activation on the first
+interaction, and individual sound events. The candidate confirmed audible
+playback during manual play on a phone. See [KNOWN_GAPS.md](KNOWN_GAPS.md)
+for verification limits.
 
 **Revisit:** Add further lifecycle regressions, then verify each new presentation
 feature and the actual target devices. Record device/network/build
@@ -552,9 +546,9 @@ conditions with measurements, rather than increasing test counts as a proxy.
 
 ## D14 — Treat eager renderer/theme startup as the least validated choice
 
-**Status:** Three cache-disabled physical-phone reloads per build establish a
-loading baseline. The series use the same network profile and distinct demo
-identities. They show the order of milestones, with fault effects unresolved.
+**Status:** Cache-disabled physical-phone series establish a loading baseline.
+The series use the same network profile and distinct demo identities. The
+recorded startup fault patterns differ between series.
 
 **Decision:** Start the Model's connection during PixiJS initialization. Attach the
 Presenter after the View is ready and use the Model's current snapshot. Continue
@@ -598,12 +592,18 @@ One timed reload overlapped a confirmed 2,000 ms quote delay with View setup.
 These captures establish the earlier connection and describe the tested
 sequences. They leave consecutive reply delays and wider device coverage open.
 
-**Current build check:** Retained the light entry for the revised View. Six
-cache-disabled reloads met the target at 1.93–2.06 s on the same phone and
-network profile. The first HTTP transfer for app resources was 166,132 B.
-The mock logged zero delays in the timed startup replies. The earlier
-recorded traces and the latest direct CDP results used different collection
-methods, and the timed fault patterns differed.
+**Measured presentation build:** With the light entry, six cache-disabled local
+reloads met the target at 1.93–2.06 s on the same phone and network profile.
+The initial HTTP transfer for app resources was 166,132 B. The mock logged
+zero delays in the timed startup replies. The earlier traces and this direct
+CDP series used different collection methods and timed fault patterns.
+
+**Published release check:** The first navigation took 2.73 s and transferred
+157,748 B for the app. The six reloads had a 3.042 s median and one met the
+three-second target. On the two slowest reloads, the View was ready before the
+quote arrived. Production logs confirmed a 2,000 ms mock delay on quote in
+reload 1 and on welcome in reload 2. On the other reloads the View finished
+last, so profiling its startup remains relevant.
 
 **Revisit:** Use larger samples and a consistent, scripted fault sequence when
 comparing end-to-end speed across builds. Compare a deferred-theme or lower-resolution variant

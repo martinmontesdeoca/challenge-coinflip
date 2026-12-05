@@ -11,11 +11,13 @@ Date: 2026-12-04. This records implementation and validation checkpoints.
   fits the full coin toss, and keeps result rows and controls in place. Settings
   groups Sound and Theme. The updated Jade artwork loads in the main coin and
   the side picker.
-- 47 client tests passed (34 isolated and 13 real-server), along with four
-  TypeScript configurations and the production build. The sections below retain
-  the evidence from each checkpoint, including Chromium viewport checks for the
-  latest UI. The current build passed the three-second loading target on all
-  six measured reloads on the physical Moto G(60)s. See [PERFORMANCE.md](PERFORMANCE.md).
+- The release passed 100 tests (37 isolated client, 13 client integration and
+  50 supplied mock), four TypeScript checks and the Vite build.
+- The Netlify release reached first eligible Flip in 2.73 s on the Moto G(60)s
+  on the first navigation. One of six reloads met the three-second target.
+  All six local baseline reloads met it. [PERFORMANCE.md](PERFORMANCE.md)
+  records the build, profile and transfer for each series.
+- The candidate confirmed that audio worked on their phone during manual play.
 
 ## Source and environment
 
@@ -516,12 +518,12 @@ mock with fault injection disabled.
 - All 47 client tests, four TypeScript configurations and the production
   build passed.
 
-## Current build loading on the physical phone (2026-12-04)
+## Local presentation build loading on the physical phone (2026-12-04)
 
 - Repeated three reloads per mock fault setting on the Moto G(60)s, Android 12,
   Chrome 158.0.8127.94. Used the original 1,600 / 750 kbit/s and 150 ms profile.
   CDP captured each navigation with cache disabled, no CPU throttling and the
-  production page visible on the phone.
+  local production preview visible on the phone.
 - First eligible Flip ranged from 1,930.8 to 2,063.6 ms. The load event ranged
   from 452.6 to 505.3 ms. Every timed startup loaded the View and received a
   quote before Flip was enabled. The mock reported zero injected delays on
@@ -553,8 +555,8 @@ mock with fault injection disabled.
 - A normal win, a loss and a Turbo win reached the confirmed balance. The
   normal win produced count ticks; the loss and Turbo win did not.
 - The full suite passed 100 tests, four TypeScript checks and the Vite build.
-  Chrome automation verified playback events. Physical-phone audibility and
-  the device mix remain open.
+  Chrome automation observed playback events. In a follow-up manual check, the
+  candidate confirmed audible playback on their phone.
 
 ## Public Netlify production build — 2026-12-04
 
@@ -566,3 +568,14 @@ mock with fault injection disabled.
 - The release passed 100 tests, four type checks and the Vite build.
   pnpm audit reported zero advisories for the release lockfile.
 - [Play Coin Flip on Netlify](https://coinflip-challenge-montesdeoca.netlify.app/).
+
+## Netlify startup on the physical phone — 2026-12-04
+
+- On the Moto G(60)s, Chrome 158.0.8127.94 loaded the public build with cache
+  disabled and the 1,600 / 750 kbit/s, 150 ms profile. The first navigation
+  enabled Flip in 2,725.6 ms. Six reloads ranged from 2,987.2 to 3,879.0 ms,
+  with a 3,042.3 ms median.
+- First navigation transferred 157,748 B across 12 app responses and 172,963 B
+  including the favicon. Production logs confirmed a 2,000 ms mock delay on
+  quote in reload 1 and on welcome in reload 2. [PERFORMANCE.md](PERFORMANCE.md)
+  holds the browser milestones, transfer totals and measurement conditions.

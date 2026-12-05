@@ -71,10 +71,10 @@ pnpm run test:integration
 pnpm run build:client
 ```
 
-Checks cover 34 isolated tests and 13 integration cases against the supplied
-server. These include live quote changes, recovery, INTERNAL rejection and
-a regression for the toss and win pulse in a compact canvas. Chromium viewport
-checks exercise the connected PixiJS View and the Settings controls.
+The client has 37 isolated tests and 13 integration tests against the supplied
+mock, whose own suite adds 50 tests. Client checks cover live quote changes,
+recovery, INTERNAL rejection and the toss and win pulse in a compact canvas.
+Chromium viewport checks exercise the connected PixiJS View and Settings.
 [BASELINE.md](BASELINE.md) records which build and viewport each check used.
 
 The build is in `dist/client`. After building, `pnpm run preview:client` serves
@@ -99,11 +99,11 @@ Node tests and tool configuration.
 See ARCHITECTURE.md, DECISIONS.md, AI_LOG.md, BASELINE.md, KNOWN_GAPS.md and
 client/assets/README.md for boundaries, reasoning, validation and the texture contract.
 The browser starts the server connection before importing the PixiJS View.
-On the Moto G(60)s, the measured presentation build reached its first eligible Flip in
-1.93–2.06 s across three reloads per mock fault setting. The app transferred
-166,132 B per reload, including the renderer chunks. The timed startup replies
-had zero injected delays. [PERFORMANCE.md](PERFORMANCE.md) records the profile,
-full HTTP total and earlier phone and desktop measurements.
+On the Moto G(60)s, the Netlify release enabled Flip in 2.73 s on its first
+navigation and had a 3.042 s median across six reloads under the challenge
+network profile. The first visit transferred 157,748 B for the app and
+172,963 B including the favicon. [PERFORMANCE.md](PERFORMANCE.md) records
+the hosted results alongside the local baseline.
 
 ## What this is
 

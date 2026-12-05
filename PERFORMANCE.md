@@ -1,12 +1,63 @@
 # Performance — physical-phone loading
 
-Measured on 2026-12-04. Each loading series identifies its build. With
-count-up, the updated layout, Jade artwork and Settings, the measured presentation build
-reached its first eligible Flip in **1.93–2.06 s** across six cache-disabled
-reloads on the physical Moto G(60)s. The 12 startup resources transferred
-**166,132 B** per reload. The browser's favicon request added 157 B.
+Measured on the physical Moto G(60)s on 2026-12-04. With the challenge's
+network profile, the public Netlify build enabled Flip in **2.73 s** on the
+first navigation. The six reloads ranged from **2.987 to 3.879 s** with a
+**3.042 s median**. One reload met the three-second target. The first
+navigation transferred **157,748 B** for the app and **172,963 B** including
+the browser's favicon request.
 
-## Current presentation build on the Moto G(60)s
+## Public Netlify release on the Moto G(60)s
+
+The [public release](https://coinflip-challenge-montesdeoca.netlify.app/) used
+source checkpoint 3b97463, entry index-zUHg5iI_.js and View chunk
+pixi-coin-flip-view-Ccm6i1Hg.js. Chrome 158.0.8127.94 on Android 12 opened
+one new tab and then reloaded it six times. The viewport was 387 × 785 CSS px
+on the first navigation and 387 × 761 on reloads. USB was used for CDP
+collection. Chrome loaded the public HTTPS origin over HTTP/2.
+
+Applied the same 1,600 kbit/s down, 750 kbit/s up and 150 ms latency as the
+local series. HTTP cache was disabled and CPU ran at 1×, with no performance
+trace, screencast or viewport emulation. The tab remained visible and each
+accepted sample reached an enabled Flip. The published mock had faults
+enabled. Measurements used the existing Chrome profile and did not reset
+DNS, TLS or the server between visits.
+
+All timing columns are milliseconds from navigation. Transfer is in bytes
+from CDP Network events through startup, including compressed responses.
+
+| Visit | Socket open | Session ready | Quote ready | View ready | First eligible Flip | App transfer | HTTP total | Mock startup delay |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| First navigation | 1,409.3 | 1,669.3 | 1,908.5 | 2,715.9 | **2,725.6** | 157,748 | 172,963 | None |
+| Reload 1 | 1,052.8 | 1,267.7 | 3,528.3 | 2,841.2 | 3,533.2 | 157,282 | 172,429 | 2,000 ms on quote |
+| Reload 2 | 1,287.0 | 3,629.4 | 3,874.5 | 3,094.8 | 3,879.0 | 157,722 | 172,913 | 2,000 ms on welcome |
+| Reload 3 | 1,751.4 | 2,083.2 | 2,347.0 | 3,031.8 | 3,039.6 | 157,201 | 172,349 | None |
+| Reload 4 | 1,218.4 | 1,451.6 | 1,759.3 | 3,040.3 | 3,045.0 | 157,747 | 172,939 | None |
+| Reload 5 | 1,174.0 | 1,389.6 | 1,709.8 | 2,982.8 | 2,987.2 | 157,172 | 172,319 | None |
+| Reload 6 | 1,222.4 | 1,463.3 | 1,779.0 | 3,012.4 | 3,016.9 | 157,745 | 172,937 | None |
+
+Each visit loaded 12 uncached app responses with HTTP 200 and 548,435 B of
+decoded app bodies. The first navigation served 11 of those app responses
+with Brotli. The HTTP total also includes favicon.ico, an HTTP 200 response
+that added 15,215 B on the first visit and 15,147–15,192 B per reload.
+WebSocket payloads are outside these HTTP totals.
+
+The production server logs matched the seven hello and quote exchanges in
+the capture. The mock deliberately delayed the quote by 2,000 ms on reload 1
+and welcome by 2,000 ms on reload 2. Its fixture gives each eligible reply a 15% chance of
+that delay. In both samples, Flip waited for the initial quote after
+the View was ready. On the four other reloads, the View was the last
+prerequisite, at 2.983–3.040 s.
+
+The local series used a local proxy and controlled mock instances. The hosted
+series includes a different network path, so the comparison does not isolate
+the contribution of the hosting platform.
+
+## Local presentation build on the Moto G(60)s
+
+Across six cache-disabled local reloads, first eligible Flip ranged from
+**1.93 to 2.06 s**. Each reload transferred **166,132 B** for the app and
+157 B for the browser's favicon request.
 
 The production build used entry `index-BKRYbVun.js` and View chunk
 `pixi-coin-flip-view-6twYsiYi.js`. Chrome 158.0.8127.94 on Android 12 reported a
@@ -49,7 +100,7 @@ series used direct CDP collection, and the earlier series recorded Performance
 traces. The timing difference between series cannot be attributed to the UI
 changes alone.
 
-### Current first-load size
+### First-load size for the measured presentation build
 
 | Metric | Per reload |
 | --- | ---: |
@@ -63,7 +114,7 @@ All 12 startup responses were HTTP 200 and transferred over the network on
 every accepted reload. The transfer covers the main entry, the View and the
 renderer chunks. WebSocket traffic and inlined data URLs are outside the HTTP
 total. Compared with the earlier light-entry app transfer of 164,138 B, the
-current startup resources added 1,994 B (1.21%). The measured build retained
+presentation build startup resources added 1,994 B (1.21%). The measured build retained
 the light entry and startup instrumentation. The recheck required no
 application code change.
 
@@ -378,8 +429,9 @@ The local production build moved the PixiJS View chunk from 288,372 B to
 291,343 B. Compressing both files with the same gzip settings gives 88,886 B
 and 89,718 B, an increase of 832 B for this chunk. All audio is synthesized
 after interaction. The build adds no audio files or audio requests. These
-are build sizes; the physical-phone HTTP totals above describe the earlier
-presentation build.
+are file sizes. The physical-phone HTTP totals above describe the earlier
+local presentation build. The candidate confirmed that audio worked during
+manual play on a phone.
 
 ## Remaining performance verification
 
@@ -389,8 +441,8 @@ long-session memory/thermal stability, theme-switch cost and background/resume
 remain unmeasured. The single PC callback sample does not establish actual GPU
 frame throughput, mobile animation performance or sound audibility. There is
 no second-phone or Safari/iOS result. The production Netlify URL passed
-functional browser and WSS checks. Public-host loading still needs a
-separate timing run.
+functional browser and WSS checks. Broader hosted coverage would require
+additional devices and a controlled fault sequence for build comparisons.
 
 ## Reproduce
 
