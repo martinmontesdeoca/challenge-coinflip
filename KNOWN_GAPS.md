@@ -47,9 +47,6 @@ The following sections record open verification and delivery work.
   loss/restoration, real mobile background/resume and assistive-technology review
   have not been comprehensively verified. There is no automated browser E2E or
   visual-regression suite establishing all presentation behavior.
-- **Effort record:** [TIME_LOG.md](TIME_LOG.md) records the candidate's 11:00 start
-  and the ongoing interval. The active total requires the breaks, preparation
-  time and the final end time.
 
 The reason for naming these limits is that work so far established MVP, a replaceable
 View and authoritative server integration first. That ordering does not waive
