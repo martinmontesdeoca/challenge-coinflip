@@ -47,16 +47,28 @@ preserving the displayed result.
 
 ## Original procedural audio
 
-The View uses semantic flip/land/win cues generated with native Web Audio; no
-external sound pack, audio file, RNG or additional library is used. Tone envelopes
-and the classic/soft presets are in audio-cues.ts. Version-1 themes may specify
-soundProfile; unknown values are rejected and omitted values retain classic for
-compatibility. Solar uses classic and Jade uses soft. New sound profiles require
-explicit registration, not executable handlers or arbitrary URLs in a manifest.
+Native Web Audio synthesizes six effects using the semantic cues in
+[audio-cues.ts](../view/audio-cues.ts).
 
-GameAudio owns mute/visibility/unlock and presentation identity. WebAudioOutput
-owns its lazy AudioContext and at most 12 active oscillator/gain voices.
-Ended or cancelled voices disconnect, and page destruction closes the context.
-The native Sound toggle in Settings remains usable while a round runs. Audio failure disables sound feedback
-without blocking animation completion or an acknowledgment. Controller tests pass;
-actual audible/mobile output is verified separately from asset/contract tests.
+| Cue | When it plays |
+| --- | --- |
+| `press` | A game control is activated. |
+| `flip` | The coin launches. |
+| `spin` | The coin reaches an accent point during the toss. |
+| `land` | The coin lands. |
+| `win` | The winning side is revealed. |
+| `count` | The displayed Balance counts up after a win. |
+
+Each theme has its own original music loop. Solar uses the brighter, faster
+`classic` loop and Jade uses the softer, slower `soft` loop. The version-1
+theme manifest selects a registered profile through `soundProfile`, which
+defaults to `classic` when omitted. The two loops are defined in
+[theme-music.ts](../view/theme-music.ts). Synthesis adds no audio files or
+dependencies.
+
+GameAudio handles activation on a user gesture, visibility, mute and
+presentation identity. WebAudioOutput owns the AudioContext, up to 12 effect
+voices and one music source. It caches generated loops by profile and releases
+the voices, source and context on disposal. The Sound setting controls effects
+and music together. Presentation completion and acknowledgment continue if
+audio fails.

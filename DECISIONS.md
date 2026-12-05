@@ -463,34 +463,53 @@ per resize or theme selection. The canvas dimensions and normal/Turbo
 durations are unchanged. This keeps the result and controls stable while
 providing enough space for larger coin diameters supported by the manifest.
 
-## D12 — Correct AI output using observable regressions
+## D12 — Review AI recommendations and verify corrections
 
-**Status:** Two implementation corrections are recorded with evidence in AI_LOG;
-no hypothetical rejection is counted as a completed review.
+**Status**
 
-**Decision:** Keep the AI's useful structure but correct behavior that contradicts
-the UI/state contract. A compiling output is insufficient evidence.
+The candidate revised two AI proposals about rendering and win presentation.
+The AI log records the original proposals, the candidate's reasoning and the
+outcomes in entries 2 and 16. [AI_LOG.md](AI_LOG.md)
 
-**Options:** Accept generated code as-is, rewrite without evidence, or reproduce
-the behavior and make a targeted correction. The third path was used.
+**Decision**
 
-**Case 1 — invalid bet feedback:** The initial selection guard returned early
-when a valid value equaled the last accepted amount, retaining an invalid-bet
-notice. That behavior was rejected: restoring the accepted value must clear that
-notice without an unnecessary quote request. The isolated input test covers the
-boundary and passes; it does not prove a network round.
+Use PixiJS for the coin scene, retain semantic HTML controls and show Balance
+and Payout counting up together on a normal win.
 
-**Case 2 — reload selection:** The initial recovery presented the server's open
-round while leaving default 10/Heads in the controls. A fresh-Model integration
-regression expected 25/Tails and failed with those defaults. Model.present now
-restores the confirmed bet/pick; the regression and full ten-case suite pass.
+**Options**
 
-**Why:** Both corrections have an observable before/after condition and a narrow
-fix. The separate choice of PixiJS over the AI's DOM/CSS recommendation is in D03;
-it is a candidate tradeoff, not a performance experiment.
+The AI recommended a CSS-transformed coin and initially animated Payout
+on its own. The candidate chose PixiJS for the scene and asked to animate
+Balance alongside Payout.
 
-**Revisit:** Extend review to full browser flows and assistive technology. Unit and
-transport integration tests cannot detect every visual/focus problem.
+**Why**
+
+- **PixiJS for visual scalability.** The candidate chose PixiJS primarily
+  to make the scene easier to extend with more sprites, particles and effects.
+  PixiJS gives the View precise control of transforms and animation, explicit
+  texture management and a central ticker for time-based motion. The MVP View
+  boundary keeps those changes in the presentation layer. For a one-coin
+  scene, optimized DOM/CSS could deliver similar performance. D03 covers
+  the tradeoffs and the scope of the measurements.
+- **Balance count-up.** The candidate wanted the credited balance change
+  to be visible alongside the win. Both displays use the same animation timer
+  and end at the values confirmed by the server. In a desktop run with the
+  mock, Payout rose from 0.00 to 47.50 and Balance from 950.00 to 997.50
+  across the same 15 sampled updates. [PERFORMANCE.md](PERFORMANCE.md)
+
+**Additional implementation regressions**
+
+- **Invalid bet feedback.** The initial selection guard kept the invalid-bet
+  notice when the last accepted amount was restored. An isolated regression
+  confirms the notice clears without requesting another quote.
+- **Reload selection.** The initial recovery left the controls on 10/Heads
+  while presenting an open 25/Tails round. A fresh-Model integration regression
+  verifies that the controls now restore the server-confirmed bet and side.
+
+**Revisit**
+
+Profile the PixiJS scene on low-end Android and check the synchronized
+count-up with touch and assistive technology.
 
 ## D13 — Test protocol/state risk first and name uncovered behavior
 
